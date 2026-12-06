@@ -1,0 +1,323 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { Configurator } from './components/Configurator';
+import { HomeView } from './components/HomeView';
+import { Navbar } from './components/Navbar';
+import { ProductsView } from './components/ProductsView';
+import { Toast } from './components/Toast';
+import { ZoomModal } from './components/ZoomModal';
+import {
+  OrderState,
+  ProductId,
+  Step,
+  getDefaultColor,
+  getDefaultPosition,
+} from './types/store';
+
+function createInitialState(): OrderState {
+  return {
+    step: 'home',
+    product: null,
+    designSvg: null,
+    designPreviewName: null,
+    place: 'front',
+    customPhoto: null,
+    compositeUrl: null,
+    pos: { x: 0.49, y: 0.46, w: 0.25 },
+    color: null,
+    size: null,
+    sizeAuto: null,
+    heightCm: '',
+    weightKg: '',
+    name: '',
+    phone: '',
+    address: '',
+    notes: '',
+    msgs: [],
+    aiUsed: false,
+    aiDesc: '',
+    aiBusy: false,
+    customPrice: null,
+    shippingLocationId: null,
+  };
+}
+
+export default function App() {
+  const [state, setState] = useState<OrderState>(createInitialState);
+  const [zoomSrc, setZoomSrc] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const saved = window.localStorage.getItem('rawstore-theme');
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      window.localStorage.setItem('rawstore-theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      window.localStorage.setItem('rawstore-theme', 'light');
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+    }, 2600);
+  }, []);
+
+  const go = useCallback((step: Step) => {
+    setState((prev) => ({ ...prev, step }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const selectProduct = useCallback((product: ProductId) => {
+    const defColor = getDefaultColor(product);
+    setState((prev) => ({
+      ...prev,
+      step: 'upload',
+      product,
+      designSvg: null,
+      designPreviewName: null,
+      customPhoto: null,
+      compositeUrl: null,
+      place: 'front',
+      color: defColor,
+      pos: getDefaultPosition(product, 'front', defColor, false),
+      size: null,
+      sizeAuto: null,
+      notes: '',
+      msgs: [],
+      aiUsed: false,
+      aiDesc: '',
+      aiBusy: false,
+      customPrice: null,
+      shippingLocationId: null,
+    }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const buyReadyDesign = useCallback((slotIndex: number) => {
+    const product: ProductId = 'hoodie';
+    const readyColor =
+      slotIndex === 0 || slotIndex === 2 || slotIndex === 4 || slotIndex === 9
+        ? 'أبيض'
+        : slotIndex === 1 || slotIndex === 3 || slotIndex === 6 || slotIndex === 7 || slotIndex === 8
+          ? 'أسود'
+          : slotIndex === 5
+            ? 'أسود وأبيض'
+            : getDefaultColor(product);
+    const readyPhoto =
+      slotIndex === 0
+        ? '/assets/aistudio/4F2CF901-705D-4D44-BB6F-5E52322D8498_4459b64d.jpeg'
+        : slotIndex === 1
+          ? '/assets/aistudio/9A9E7F09-808E-4C1E-9962-7B74EDDE3F09_74a368b2.jpeg'
+          : slotIndex === 2
+            ? '/assets/aistudio/D070038B-7CCE-4EC6-A4AB-72F7FC9D5784_2c5d6aa7.jpeg'
+            : slotIndex === 3
+              ? '/assets/aistudio/A5251C11-0125-402F-B45D-F68C9B04E27D_a4ded882.jpeg'
+              : slotIndex === 4
+                ? '/assets/aistudio/D8FD3F8D-C68B-4D18-9F15-DD80A71D6477_c5459685.jpeg'
+                : slotIndex === 5
+                  ? '/assets/aistudio/669F11F7-026A-4A63-BFF3-BE00C7242457_a3c004ff.jpeg'
+                  : slotIndex === 6
+                    ? '/assets/aistudio/DE4CB1D6-7DFD-4B3F-9F31-E90C6745B9F5_f4fee05e.jpeg'
+                    : slotIndex === 7
+                      ? '/assets/aistudio/11BFF0B7-78AE-4BE1-88D1-1D2027871F59_d191f650.jpeg'
+                      : slotIndex === 8
+                        ? '/assets/aistudio/FDA033E5-CB6C-4209-82DF-40A83B9CC2E0_b1667fae.jpeg'
+                        : slotIndex === 9
+                          ? '/assets/aistudio/53AEC791-4CE1-4F2D-8F14-D08E23C82B6E_b4da97b2.jpeg'
+                          : null;
+    const readyPrice =
+      slotIndex === 1 || slotIndex === 6 || slotIndex === 7
+        ? 2400
+        : slotIndex === 2 || slotIndex === 4
+          ? 2300
+          : slotIndex === 3 || slotIndex === 8
+            ? 2500
+            : slotIndex === 5
+              ? 4800
+              : slotIndex === 9
+                ? 2600
+                : null;
+    const readyPlace =
+      slotIndex === 4 || slotIndex === 6 || slotIndex === 7 || slotIndex === 9 ? 'back' : 'front';
+    setState((prev) => ({
+      ...prev,
+      step: 'info',
+      product,
+      designSvg: null,
+      designPreviewName: `تصميم جاهز #${slotIndex + 1}`,
+      customPhoto: readyPhoto,
+      compositeUrl: null,
+      place: readyPlace,
+      color: readyColor,
+      pos: getDefaultPosition(product, readyPlace, readyColor, Boolean(readyPhoto)),
+      size: product === 'hoodie' ? 'M' : null,
+      sizeAuto: product === 'hoodie' ? 'M' : null,
+      heightCm: product === 'hoodie' ? '175' : '',
+      weightKg: product === 'hoodie' ? '72' : '',
+      notes:
+        slotIndex === 0
+          ? 'هودي ابيض لعيد التحرير (تصميم جاهز #1)'
+          : slotIndex === 1
+            ? 'هودي أسود سوريا حرة (تصميم جاهز #2)'
+            : slotIndex === 2
+              ? 'هودي أبيض لبّت لبُت (تصميم جاهز #3)'
+              : slotIndex === 3
+                ? 'هودي أسود Désiré Doué 14 (تصميم جاهز #4)'
+                : slotIndex === 4
+                  ? 'هودي أبيض الجامع الأموي (تصميم جاهز #5)'
+                  : slotIndex === 5
+                    ? '2 هودي أسود وأبيض للمرتبطين (تصميم جاهز #6)'
+                    : slotIndex === 6
+                      ? 'هودي أسود إيتاتشي (تصميم جاهز #7)'
+                      : slotIndex === 7
+                        ? 'هودي أسود خالد بن الوليد (تصميم جاهز #8)'
+                        : slotIndex === 8
+                          ? 'هودي أسود BMW M4 (تصميم جاهز #9)'
+                          : slotIndex === 9
+                            ? 'هودي أبيض WHY NOT ME! (تصميم جاهز #10)'
+                            : `طلب تصميم جاهز #${slotIndex + 1}`,
+      msgs: [],
+      aiUsed: false,
+      aiDesc:
+        slotIndex === 0
+          ? 'هودي ابيض لعيد التحرير'
+          : slotIndex === 1
+            ? 'هودي أسود سوريا حرة'
+            : slotIndex === 2
+              ? 'هودي أبيض لبّت لبُت'
+              : slotIndex === 3
+                ? 'هودي أسود Désiré Doué 14'
+                : slotIndex === 4
+                  ? 'هودي أبيض الجامع الأموي'
+                  : slotIndex === 5
+                    ? '2 هودي أسود وأبيض للمرتبطين'
+                    : slotIndex === 6
+                      ? 'هودي أسود إيتاتشي'
+                      : slotIndex === 7
+                        ? 'هودي أسود خالد بن الوليد'
+                        : slotIndex === 8
+                          ? 'هودي أسود BMW M4'
+                          : slotIndex === 9
+                            ? 'هودي أبيض WHY NOT ME!'
+                            : `تصميم جاهز #${slotIndex + 1}`,
+      aiBusy: false,
+      customPrice: readyPrice,
+      shippingLocationId: null,
+    }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const resetAll = useCallback(() => {
+    setState(createInitialState());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    setState((prev) => ({ ...prev, step: 'home' }));
+    window.setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 60);
+  }, []);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#f6f6f6] text-[#0b0b0b] dark:bg-[#0a0a0a] dark:text-[#f4f4f4]">
+      <Navbar
+        currentStep={state.step}
+        onNavigateHome={() => go('home')}
+        onNavigateProducts={() => go('products')}
+        onStartQuickDesign={(prod = 'hoodie') => selectProduct(prod)}
+        onScrollToSection={scrollToSection}
+      />
+
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {state.step === 'home' && (
+          <HomeView
+            onStartProducts={() => go('products')}
+            onSelectProduct={selectProduct}
+            onBuyReadyDesign={buyReadyDesign}
+            onZoom={setZoomSrc}
+          />
+        )}
+
+        {state.step === 'products' && (
+          <ProductsView
+            onSelectProduct={selectProduct}
+            onBackHome={() => go('home')}
+            onZoom={setZoomSrc}
+          />
+        )}
+
+        {state.step !== 'home' && state.step !== 'products' && (
+          <Configurator
+            state={state}
+            setState={setState}
+            onGo={go}
+            onResetAll={resetAll}
+            onToast={showToast}
+            onZoom={setZoomSrc}
+          />
+        )}
+      </main>
+
+      <footer className="border-t border-[#dcdcdc] dark:border-[#2c2c2c] bg-white/60 dark:bg-[#161616]/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b]">
+          <div className="flex items-center gap-3">
+            <span className="font-display-en font-bold tracking-[0.2em] text-[#0b0b0b] dark:text-[#f4f4f4]">
+              RAW STORE
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-display-en tracking-[0.22em]">YOUR STYLE, OUR DESIGN.</span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => go('products')}
+              className="hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] transition-colors cursor-pointer"
+            >
+              المنتجات
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDark((d) => !d)}
+              aria-label={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span>{isDark ? 'فاتح' : 'داكن'}</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <ZoomModal src={zoomSrc} onClose={() => setZoomSrc(null)} />
+      <Toast message={toastMsg} />
+    </div>
+  );
+}

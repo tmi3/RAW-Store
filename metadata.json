@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix RAW STORE",
+  "description": "YOUR STYLE, OUR DESIGN. صمّم هودي أو كوب بطباعة مخصصة من RAW STORE واطلبه مباشرة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
