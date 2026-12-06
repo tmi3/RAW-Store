@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ZoomIn } from 'lucide-react';
 import { PRODUCTS, ProductId, formatPrice } from '../types/store';
 import { getProductPreviewSrc, mockSvg, svgToDataUri } from '../utils/mockup';
 
@@ -50,9 +50,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-white dark:bg-[#161616] text-sm font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer shrink-0"
+          className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-white dark:bg-[#161616] text-sm font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_16px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.22)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer shrink-0"
         >
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           <span>رجوع</span>
         </button>
       </div>
@@ -64,21 +64,26 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           return (
             <div
               key={key}
-              className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 flex flex-col justify-between"
+              className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#0b0b0b]/40 dark:hover:border-[#f4f4f4]/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.12)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.16)]"
             >
               <div>
                 <button
                   type="button"
                   onClick={() => onZoom(src)}
-                  className="w-full max-w-[300px] mx-auto block rounded-xl overflow-hidden bg-[#e9e9e9] cursor-zoom-in mb-5"
+                  className="group relative w-full max-w-[300px] mx-auto block rounded-xl overflow-hidden bg-[#e9e9e9] cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.28)]"
                 >
                   <img
                     src={src}
                     alt={`معاينة ${p.name}`}
                     referrerPolicy="no-referrer"
                     onError={() => setFallbacks((prev) => ({ ...prev, [key]: true }))}
-                    className="w-full h-auto object-contain"
+                    className="w-full h-auto object-contain transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
                   />
+                  <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
+                  <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
+                    <ZoomIn className="w-3.5 h-3.5" />
+                    <span>تكبير</span>
+                  </span>
                 </button>
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-2xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
@@ -101,7 +106,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectProduct(key)}
-                className="mt-6 w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                className="mt-6 w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
               >
                 صمم منتجك
               </button>

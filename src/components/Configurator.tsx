@@ -565,14 +565,14 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             <button
               type="button"
               onClick={() => onGo('done')}
-              className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
             >
               أرسلت الرسالة في واتساب
             </button>
             <button
               type="button"
               onClick={() => onGo('sum')}
-              className="w-full py-3.5 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer"
+              className="w-full py-3.5 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_16px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer"
             >
               رجوع للملخص
             </button>
@@ -589,14 +589,15 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
           <button
             type="button"
             onClick={() => onZoom(previewSrc)}
-            className="w-full max-w-[280px] mx-auto block rounded-xl overflow-hidden bg-[#e9e9e9] cursor-zoom-in"
+            className="group relative w-full max-w-[280px] mx-auto block rounded-xl overflow-hidden bg-[#e9e9e9] cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.28)]"
           >
             <img
               src={previewSrc}
               alt="التصميم المؤكد"
               referrerPolicy="no-referrer"
-              className="w-full h-auto object-contain"
+              className="w-full h-auto object-contain transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
             />
+            <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
           </button>
 
           <div className="space-y-2">
@@ -623,7 +624,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
           <button
             type="button"
             onClick={onResetAll}
-            className="w-full py-4 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer"
+            className="w-full py-4 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_16px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer"
           >
             تصميم جديد
           </button>
@@ -642,9 +643,9 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
           <button
             type="button"
             onClick={handleBackStep}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-white dark:bg-[#161616] text-sm font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer shrink-0"
+            className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-white dark:bg-[#161616] text-sm font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_14px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_18px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer shrink-0"
           >
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             <span>رجوع</span>
           </button>
           <div>
@@ -704,7 +705,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             <button
               type="button"
               onClick={() => onZoom(previewSrc)}
-              className="group relative w-full rounded-xl overflow-hidden bg-[#e9e9e9] block cursor-zoom-in"
+              className="group relative w-full rounded-xl overflow-hidden bg-[#e9e9e9] block cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.28)]"
             >
               <img
                 ref={previewImgRef}
@@ -712,9 +713,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 alt="معاينة المنتج المباشرة"
                 referrerPolicy="no-referrer"
                 onError={() => setBaseImgFailed(true)}
-                className="w-full h-auto max-h-[440px] object-contain mx-auto"
+                className="w-full h-auto max-h-[440px] object-contain mx-auto transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-hover:brightness-105"
               />
-              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-90 group-hover:opacity-100 transition-opacity">
+              <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
+              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>تكبير</span>
               </span>
@@ -726,7 +728,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 <button
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-xs font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-xs font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_14px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_18px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
                   <span>
@@ -744,7 +746,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCustomPhoto(null)}
-                    className="py-2 px-3 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-xs font-bold text-[#6b6b6b] dark:text-[#9b9b9b] hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] transition-colors cursor-pointer"
+                    className="py-2 px-3 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-xs font-bold text-[#6b6b6b] dark:text-[#9b9b9b] hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-all duration-200 cursor-pointer"
                   >
                     إلغاء الصورة
                   </button>
@@ -788,7 +790,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 <button
                   type="button"
                   onClick={() => uploadInputRef.current?.click()}
-                  className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base sm:text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base sm:text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <Upload className="w-5 h-5" />
                   <span>{state.designSvg ? 'تغيير الصورة' : 'رفع صورة التصميم'}</span>
@@ -850,7 +852,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                         type="button"
                         disabled={state.aiBusy}
                         onClick={() => handleAiSubmit(q)}
-                        className="px-3.5 py-2 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-xs sm:text-sm font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer disabled:opacity-50"
+                        className="px-3.5 py-2 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-xs sm:text-sm font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_14px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_18px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer disabled:opacity-50"
                       >
                         {q}
                       </button>
@@ -881,7 +883,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   type="button"
                   disabled={state.aiBusy || !aiPrompt.trim()}
                   onClick={() => handleAiSubmit()}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
                 >
                   {state.aiBusy ? 'عم أفكر… ✨' : 'إرسال'}
                 </button>
@@ -896,10 +898,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePlacement('front')}
-                      className={`py-3 px-4 rounded-xl font-bold text-sm sm:text-base transition-colors cursor-pointer ${
+                      className={`py-3 px-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_16px_rgba(11,11,11,0.16)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.24)] cursor-pointer ${
                         state.place !== 'back'
-                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a]'
-                          : 'border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b]'
+                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] shadow-sm'
+                          : 'border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4]'
                       }`}
                     >
                       الأمام
@@ -907,10 +909,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePlacement('back')}
-                      className={`py-3 px-4 rounded-xl font-bold text-sm sm:text-base transition-colors cursor-pointer ${
+                      className={`py-3 px-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_16px_rgba(11,11,11,0.16)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.24)] cursor-pointer ${
                         state.place === 'back'
-                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a]'
-                          : 'border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b]'
+                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] shadow-sm'
+                          : 'border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4]'
                       }`}
                     >
                       الظهر
@@ -1022,7 +1024,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   <button
                     type="button"
                     onClick={() => onGo(isHoodie ? 'size' : 'color')}
-                    className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                    className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                   >
                     متابعة
                   </button>
@@ -1081,7 +1083,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 <button
                   type="button"
                   onClick={handleCalcSize}
-                  className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                  className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                 >
                   حدد المقاس
                 </button>
@@ -1101,10 +1103,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                         key={sz}
                         type="button"
                         onClick={() => setState((prev) => ({ ...prev, size: sz }))}
-                        className={`py-3 px-2 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
+                        className={`py-3 px-2 rounded-xl font-bold text-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_16px_rgba(11,11,11,0.16)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.24)] cursor-pointer ${
                           state.size === sz
-                            ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a]'
-                            : 'border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b]'
+                            ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] shadow-sm'
+                            : 'border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4]'
                         }`}
                       >
                         {SIZE_LABELS[sz]}
@@ -1114,7 +1116,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   <button
                     type="button"
                     onClick={() => onGo('color')}
-                    className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                    className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                   >
                     تأكيد المقاس
                   </button>
@@ -1148,7 +1150,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     >
                       <span
                         style={{ backgroundColor: hex }}
-                        className={`w-14 h-14 rounded-full border-3 flex items-center justify-center transition-transform group-hover:scale-105 ${
+                        className={`w-14 h-14 rounded-full border-3 flex items-center justify-center transition-all duration-200 group-hover:scale-110 group-hover:shadow-[0_0_18px_rgba(11,11,11,0.25)] dark:group-hover:shadow-[0_0_22px_rgba(255,255,255,0.35)] ${
                           isActive
                             ? 'border-[#25d366] ring-2 ring-[#25d366]/30'
                             : 'border-[#dcdcdc] dark:border-[#2c2c2c]'
@@ -1182,7 +1184,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   setState((prev) => ({ ...prev, color: activeColorName }));
                   onGo('info');
                 }}
-                className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
               >
                 متابعة
               </button>
@@ -1297,7 +1299,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
               >
                 عرض ملخص الطلب
               </button>
@@ -1388,7 +1390,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   type="button"
                   disabled={isExporting}
                   onClick={handleCopyAll}
-                  className="w-full py-4 px-5 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-4 px-5 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
                 >
                   <Copy className="w-5 h-5" />
                   <span>نسخ ملخص الطلب وحفظ الصورة</span>
@@ -1398,7 +1400,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   type="button"
                   disabled={isExporting}
                   onClick={handleSaveImage}
-                  className="w-full py-3.5 px-5 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3.5 px-5 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_16px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_20px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
                 >
                   <Download className="w-5 h-5" />
                   <span>حفظ صورة التصميم</span>
@@ -1413,7 +1415,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     type="button"
                     disabled={isExporting}
                     onClick={handleShareOrder}
-                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-95 transition-all cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#25d366]/30 hover:shadow-[0_0_28px_rgba(37,211,102,0.45)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
                   >
                     <Share2 className="w-5 h-5" />
                     <span>إرسال الطلب مع الصورة عبر واتساب</span>
@@ -1424,7 +1426,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => window.setTimeout(() => onGo('wait'), 400)}
-                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-95 transition-all inline-flex items-center justify-center gap-2 no-underline"
+                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#25d366]/30 hover:shadow-[0_0_28px_rgba(37,211,102,0.45)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] inline-flex items-center justify-center gap-2 no-underline"
                   >
                     <MessageCircle className="w-5 h-5" />
                     <span>إرسال النص فقط عبر واتساب</span>

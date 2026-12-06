@@ -314,7 +314,7 @@ export default function App() {
               type="button"
               onClick={() => setIsDark((d) => !d)}
               aria-label={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_14px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_18px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer"
             >
               {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               <span>{isDark ? 'فاتح' : 'داكن'}</span>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Upload, SlidersHorizontal, Send } from 'lucide-react';
+import { ArrowLeft, Upload, SlidersHorizontal, Send, ZoomIn } from 'lucide-react';
 import { PRODUCTS, ProductId, formatPrice } from '../types/store';
 import { getProductPreviewSrc, mockSvg, svgToDataUri } from '../utils/mockup';
 
@@ -131,10 +131,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={onStartProducts}
-                className="w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2"
+                className="group w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_26px_rgba(11,11,11,0.28)] dark:hover:shadow-[0_0_30px_rgba(244,244,244,0.38)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <span>ابدأ تصميمك الآن</span>
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-1" />
               </button>
             </div>
           </div>
@@ -149,18 +149,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {READY_DESIGN_SLOTS.map((slot) => (
                   <div
                     key={slot.id}
-                    className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#fafafa] dark:bg-[#121212] p-3 flex flex-col justify-between gap-3"
+                    className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#fafafa] dark:bg-[#121212] p-3 flex flex-col justify-between gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#0b0b0b]/40 dark:hover:border-[#f4f4f4]/40 hover:shadow-[0_0_22px_rgba(11,11,11,0.12)] dark:hover:shadow-[0_0_24px_rgba(255,255,255,0.15)]"
                   >
                     <div>
-                      <div className="aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424]">
+                      <div className="group relative aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424] transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_22px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_26px_rgba(255,255,255,0.28)]">
                         {slot.image && (
-                          <img
-                            src={slot.image}
-                            alt={`تصميم جاهز ${slot.idx + 1}`}
-                            referrerPolicy="no-referrer"
-                            onClick={() => slot.image && onZoom(slot.image)}
-                            className="w-full h-full object-cover cursor-zoom-in"
-                          />
+                          <>
+                            <img
+                              src={slot.image}
+                              alt={`تصميم جاهز ${slot.idx + 1}`}
+                              referrerPolicy="no-referrer"
+                              onClick={() => slot.image && onZoom(slot.image)}
+                              className="w-full h-full object-cover cursor-zoom-in transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
+                            />
+                            <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
+                            <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-black/65 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-[0_0_10px_rgba(255,255,255,0.25)]">
+                              <ZoomIn className="w-3.5 h-3.5" />
+                            </span>
+                          </>
                         )}
                       </div>
                       <div className="mt-2.5 min-h-[56px] space-y-1">
@@ -180,9 +186,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       type="button"
                       disabled={!slot.image}
                       onClick={() => slot.image && onBuyReadyDesign(slot.idx)}
-                      className={`w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-opacity ${
+                      className={`w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         slot.image
-                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-90 cursor-pointer'
+                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-3 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_18px_rgba(11,11,11,0.24)] dark:hover:shadow-[0_0_22px_rgba(244,244,244,0.34)] cursor-pointer'
                           : 'bg-[#e5e5e5] text-[#8a8a8a] dark:bg-[#222222] dark:text-[#6b6b6b] cursor-not-allowed'
                       }`}
                     >
@@ -216,13 +222,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             return (
               <div
                 key={pid}
-                className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+                className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#0b0b0b]/40 dark:hover:border-[#f4f4f4]/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.12)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.16)]"
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => onZoom(imgSrc)}
-                    className="w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5"
+                    className="group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.28)]"
                   >
                     <img
                       src={imgSrc}
@@ -231,8 +237,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       onError={() =>
                         pid === 'hoodie' ? setHoodieFallback(true) : setMugFallback(true)
                       }
-                      className="h-full w-full object-contain"
+                      className="h-full w-full object-contain transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
                     />
+                    <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
+                    <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
+                      <ZoomIn className="w-3.5 h-3.5" />
+                      <span>تكبير</span>
+                    </span>
                   </button>
                   <div className="flex items-center justify-between gap-4">
                     <h3 className="text-2xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
@@ -255,7 +266,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectProduct(pid)}
-                  className="mt-6 w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                  className="mt-6 w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                 >
                   صمم منتجك
                 </button>

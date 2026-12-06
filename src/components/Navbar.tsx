@@ -23,7 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={onNavigateHome}
-          className="font-display-en text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4] rounded px-1"
+          className="font-display-en text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-75 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4] rounded px-1"
         >
           RAW STORE
         </button>
@@ -73,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onNavigateProducts}
-            className="px-5 py-2.5 text-sm font-bold rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4]"
+            className="px-5 py-2.5 text-sm font-bold rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_20px_rgba(11,11,11,0.24)] dark:hover:shadow-[0_0_24px_rgba(244,244,244,0.34)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4]"
           >
             ابدأ تصميمك الآن
           </button>
