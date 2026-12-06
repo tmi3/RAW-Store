@@ -156,17 +156,15 @@ export default function App() {
                           ? '/assets/aistudio/53AEC791-4CE1-4F2D-8F14-D08E23C82B6E_b4da97b2.jpeg'
                           : null;
     const readyPrice =
-      slotIndex === 1 || slotIndex === 6 || slotIndex === 7
+      slotIndex === 1 || slotIndex === 2 || slotIndex === 4 || slotIndex === 6 || slotIndex === 7
         ? 2400
-        : slotIndex === 2 || slotIndex === 4
-          ? 2300
-          : slotIndex === 3 || slotIndex === 8
-            ? 2500
-            : slotIndex === 5
-              ? 4800
-              : slotIndex === 9
-                ? 2600
-                : null;
+        : slotIndex === 3 || slotIndex === 8
+          ? 2500
+          : slotIndex === 5
+            ? 4800
+            : slotIndex === 9
+              ? 2600
+              : null;
     const readyPlace =
       slotIndex === 4 || slotIndex === 6 || slotIndex === 7 || slotIndex === 9 ? 'back' : 'front';
     setState((prev) => ({
