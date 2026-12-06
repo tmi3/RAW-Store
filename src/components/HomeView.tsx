@@ -230,6 +230,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     onClick={() => onZoom(imgSrc)}
                     className="group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
                   >
+                    <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
+                      {pid === 'hoodie' ? 20 : 30}
+                    </span>
                     <img
                       src={imgSrc}
                       alt={`معاينة ${p.name}`}

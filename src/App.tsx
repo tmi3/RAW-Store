@@ -120,7 +120,7 @@ export default function App() {
       aiBusy: false,
       customPrice: null,
       shippingLocationId: null,
-      readyDesignNumber: null,
+      readyDesignNumber: product === 'hoodie' ? 20 : 30,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
