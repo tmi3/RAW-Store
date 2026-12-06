@@ -96,6 +96,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const previewImgRef = useRef<HTMLImageElement | null>(null);
   const summaryRef = useRef<HTMLDivElement | null>(null);
+  const cachedPreviewBlobRef = useRef<Blob | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -186,6 +187,39 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   );
 
   const previewSrc = state.compositeUrl || (state.designSvg ? fallbackMockSrc : basePreviewSrc);
+
+  useEffect(() => {
+    cachedPreviewBlobRef.current = null;
+    if (state.step !== 'sum' || !previewSrc) return;
+    let cancelled = false;
+
+    const prepareBlob = async () => {
+      try {
+        const loaded = await loadImage(previewSrc);
+        const w = loaded.naturalWidth || 800;
+        const h = loaded.naturalHeight || 800;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(loaded, 0, 0, w, h);
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), 'image/png'),
+        );
+        if (!cancelled && blob) {
+          cachedPreviewBlobRef.current = blob;
+        }
+      } catch {
+        // Fallback export will run on click if pre-cache fails
+      }
+    };
+
+    prepareBlob();
+    return () => {
+      cancelled = true;
+    };
+  }, [state.step, previewSrc]);
 
   const stepsOrder: Step[] = isHoodie
     ? ['upload', 'size', 'color', 'info', 'sum']
@@ -462,7 +496,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   const handleShareOrder = async () => {
     const text = getSummaryDivText();
     setIsExporting(true);
-    const blobPromise = exportDisplayedPreviewBlob();
+    const cachedBlob = cachedPreviewBlobRef.current;
+    const blobPromise = cachedBlob ? Promise.resolve(cachedBlob) : exportDisplayedPreviewBlob();
 
     let textCopied = false;
     let imageCopied = false;
