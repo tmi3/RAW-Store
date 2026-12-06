@@ -499,7 +499,6 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     const cachedBlob = cachedPreviewBlobRef.current;
     const blobPromise = cachedBlob ? Promise.resolve(cachedBlob) : exportDisplayedPreviewBlob();
 
-    let textCopied = false;
     let imageCopied = false;
 
     try {
@@ -508,10 +507,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
           await navigator.clipboard.write([
             new ClipboardItem({
               'image/png': blobPromise,
-              'text/plain': new Blob([text], { type: 'text/plain' }),
             }),
           ]);
-          textCopied = true;
           imageCopied = true;
         } catch {
           try {
@@ -519,24 +516,29 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             await navigator.clipboard.write([
               new ClipboardItem({
                 'image/png': resolvedBlob,
-                'text/plain': new Blob([text], { type: 'text/plain' }),
               }),
             ]);
-            textCopied = true;
             imageCopied = true;
           } catch {
-            textCopied = await copyTextToClipboard(text);
+            await copyTextToClipboard(text);
           }
         }
       } else {
-        textCopied = await copyTextToClipboard(text);
+        await copyTextToClipboard(text);
       }
 
-      try {
-        const blob = await blobPromise;
-        downloadBlob(blob, 'raw-store-design.png');
-      } catch {
-        // Ignore download failure so WhatsApp still opens with full text
+      const isIOS =
+        typeof navigator !== 'undefined' &&
+        (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+      if (!isIOS || !imageCopied) {
+        try {
+          const blob = await blobPromise;
+          downloadBlob(blob, 'raw-store-design.png');
+        } catch {
+          // Ignore download failure so WhatsApp still opens with full text
+        }
       }
 
       const waLink = document.createElement('a');
@@ -549,10 +551,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
       onToast(
         imageCopied
-          ? 'تم نسخ الملخص وحفظ الصورة وفتح واتساب — الصق أو أرفق الصورة وأرسل ❤️'
-          : textCopied
-            ? 'تم نسخ الملخص وحفظ الصورة وفتح واتساب — أرفق الصورة في المحادثة ❤️'
-            : 'تم حفظ الصورة وفتح واتساب مع تفاصيل الطلب — أرفق الصورة في المحادثة ❤️',
+          ? 'تم نسخ الصورة وفتح واتساب مع كامل تفاصيل الطلب — اضغط «لصق» داخل المحادثة ثم إرسال ❤️'
+          : 'تم حفظ الصورة وفتح واتساب مع تفاصيل الطلب — أرفق الصورة في المحادثة ثم إرسال ❤️',
       );
       window.setTimeout(() => onGo('wait'), 500);
     } finally {
