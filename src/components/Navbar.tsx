@@ -23,17 +23,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={onNavigateHome}
-          className="font-display-en text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-75 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4] rounded px-1"
+          className="font-display-en text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-85 hover:drop-shadow-[0_0_14px_rgba(245,185,75,0.65)] dark:hover:drop-shadow-[0_0_16px_rgba(255,244,214,0.55)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4] rounded px-1.5 py-0.5"
         >
           RAW STORE
         </button>
 
         {/* Zone 2: Clean single-line text nav links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#6b6b6b] dark:text-[#9b9b9b]">
+        <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-[#6b6b6b] dark:text-[#9b9b9b]">
           <button
             type="button"
             onClick={onNavigateHome}
-            className={`whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:underline underline-offset-4 ${
+            className={`whitespace-nowrap shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg transition-all duration-200 hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:bg-amber-100/60 dark:hover:bg-white/10 hover:shadow-[0_0_18px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_20px_rgba(255,244,214,0.3)] hover:underline underline-offset-4 ${
               currentStep === 'home' ? 'text-[#0b0b0b] dark:text-[#f4f4f4]' : ''
             }`}
           >
@@ -41,24 +41,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             type="button"
-            onClick={onNavigateProducts}
-            className={`whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:underline underline-offset-4 ${
-              currentStep === 'products' ? 'text-[#0b0b0b] dark:text-[#f4f4f4]' : ''
-            }`}
+            onClick={() => onScrollToSection('ready-designs')}
+            className="whitespace-nowrap shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg transition-all duration-200 hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:bg-amber-100/60 dark:hover:bg-white/10 hover:shadow-[0_0_18px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_20px_rgba(255,244,214,0.3)] hover:underline underline-offset-4"
           >
             المنتجات
           </button>
           <button
             type="button"
-            onClick={() => onScrollToSection('how-it-works')}
-            className="whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:underline underline-offset-4"
-          >
-            كيف يعمل
-          </button>
-          <button
-            type="button"
             onClick={() => onStartQuickDesign('hoodie')}
-            className={`whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:underline underline-offset-4 ${
+            className={`whitespace-nowrap shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg transition-all duration-200 hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] hover:bg-amber-100/60 dark:hover:bg-white/10 hover:shadow-[0_0_18px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_20px_rgba(255,244,214,0.3)] hover:underline underline-offset-4 ${
               currentStep !== 'home' && currentStep !== 'products'
                 ? 'text-[#0b0b0b] dark:text-[#f4f4f4]'
                 : ''
@@ -73,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onNavigateProducts}
-            className="px-5 py-2.5 text-sm font-bold rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_20px_rgba(11,11,11,0.24)] dark:hover:shadow-[0_0_24px_rgba(244,244,244,0.34)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4]"
+            className="px-5 py-2.5 text-sm font-bold rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_26px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_30px_3px_rgba(255,244,214,0.42)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4]"
           >
             ابدأ تصميمك الآن
           </button>

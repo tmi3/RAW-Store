@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Upload, SlidersHorizontal, Send, ZoomIn } from 'lucide-react';
+import { ArrowLeft, ZoomIn } from 'lucide-react';
 import { PRODUCTS, ProductId, formatPrice } from '../types/store';
-import { getProductPreviewSrc, mockSvg, svgToDataUri } from '../utils/mockup';
+import { mockSvg, svgToDataUri } from '../utils/mockup';
 
 interface HomeViewProps {
   onStartProducts: () => void;
@@ -100,7 +100,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     : '/assets/aistudio/image_0545947f.png';
   const mugPreview = mugFallback
     ? mugSvgFallback
-    : getProductPreviewSrc('mug', 'أبيض', 'front');
+    : '/assets/aistudio/image_fe491545.png';
 
   return (
     <div className="space-y-16 sm:space-y-24 pb-12">
@@ -125,7 +125,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={onStartProducts}
-                className="group w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_26px_rgba(11,11,11,0.28)] dark:hover:shadow-[0_0_30px_rgba(244,244,244,0.38)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
+                className="group w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_32px_4px_rgba(245,185,75,0.55)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.45)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <span>ابدأ تصميمك الآن</span>
                 <ArrowLeft className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-1" />
@@ -135,7 +135,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           {/* Showcase Mockups */}
           <div className="lg:col-span-5">
-            <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6">
+            <div
+              id="ready-designs"
+              className="scroll-mt-24 bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6"
+            >
               <h2 className="text-lg sm:text-xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] mb-4">
                 تصاميم جاهزة
               </h2>
@@ -143,10 +146,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {READY_DESIGN_SLOTS.map((slot) => (
                   <div
                     key={slot.id}
-                    className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#fafafa] dark:bg-[#121212] p-3 flex flex-col justify-between gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#0b0b0b]/40 dark:hover:border-[#f4f4f4]/40 hover:shadow-[0_0_22px_rgba(11,11,11,0.12)] dark:hover:shadow-[0_0_24px_rgba(255,255,255,0.15)]"
+                    className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#fafafa] dark:bg-[#121212] p-3 flex flex-col justify-between gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-amber-400/60 dark:hover:border-amber-200/50 hover:shadow-[0_0_24px_2px_rgba(245,185,75,0.32)] dark:hover:shadow-[0_0_26px_2px_rgba(255,244,214,0.24)]"
                   >
                     <div>
-                      <div className="group relative aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424] transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_22px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_26px_rgba(255,255,255,0.28)]">
+                      <div className="group relative aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424] transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_24px_3px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_28px_3px_rgba(255,244,214,0.36)]">
                         {slot.image && (
                           <>
                             <img
@@ -182,7 +185,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       onClick={() => slot.image && onBuyReadyDesign(slot.idx)}
                       className={`w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         slot.image
-                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-3 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_18px_rgba(11,11,11,0.24)] dark:hover:shadow-[0_0_22px_rgba(244,244,244,0.34)] cursor-pointer'
+                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-3 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_22px_2px_rgba(245,185,75,0.5)] dark:hover:shadow-[0_0_24px_2px_rgba(255,244,214,0.38)] cursor-pointer'
                           : 'bg-[#e5e5e5] text-[#8a8a8a] dark:bg-[#222222] dark:text-[#6b6b6b] cursor-not-allowed'
                       }`}
                     >
@@ -201,7 +204,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#dcdcdc] dark:border-[#2c2c2c] pb-4">
           <div>
             <h2 className="text-2xl sm:text-3xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
-              شو بدك تصمم؟
+              نفسك تصمم بنفسك؟
             </h2>
             <p className="text-sm text-[#6b6b6b] dark:text-[#9b9b9b] mt-1">
               اختر القطعة المناسبة وابدأ بتخصيص تصميمك عليها فوراً.
@@ -216,13 +219,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             return (
               <div
                 key={pid}
-                className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#0b0b0b]/40 dark:hover:border-[#f4f4f4]/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.12)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.16)]"
+                className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-amber-400/60 dark:hover:border-amber-200/50 hover:shadow-[0_0_28px_2px_rgba(245,185,75,0.34)] dark:hover:shadow-[0_0_32px_2px_rgba(255,244,214,0.25)]"
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => onZoom(imgSrc)}
-                    className="group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-[#0b0b0b]/25 dark:hover:ring-white/40 hover:shadow-[0_0_26px_rgba(11,11,11,0.2)] dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.28)]"
+                    className="group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
                   >
                     <img
                       src={imgSrc}
@@ -231,7 +234,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       onError={() =>
                         pid === 'hoodie' ? setHoodieFallback(true) : setMugFallback(true)
                       }
-                      className="h-full w-full object-contain transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
+                      className={`h-full w-full ${
+                        pid === 'mug' ? 'object-cover object-[50%_70%]' : 'object-contain'
+                      } transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105`}
                     />
                     <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
                     <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
@@ -260,63 +265,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectProduct(pid)}
-                  className="mt-6 w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
+                  className="mt-6 w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                 >
                   صمم منتجك
                 </button>
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* Section 3: How It Works */}
-      <section id="how-it-works" className="space-y-6">
-        <div className="border-b border-[#dcdcdc] dark:border-[#2c2c2c] pb-4">
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
-            كيف تطلب تصميمك في 3 خطوات؟
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 space-y-3">
-            <div className="flex items-center justify-between text-[#6b6b6b] dark:text-[#9b9b9b]">
-              <span className="text-sm font-bold tabular-nums">01</span>
-              <Upload className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
-              ارفع صورتك أو صمّم مع RAW AI
-            </h3>
-            <p className="text-sm text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
-              اختر الهودي أو الكوب وارفع ملف التصميم من جهازك أو اطلب من RAW AI رسم فكرتك فوراً.
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 space-y-3">
-            <div className="flex items-center justify-between text-[#6b6b6b] dark:text-[#9b9b9b]">
-              <span className="text-sm font-bold tabular-nums">02</span>
-              <SlidersHorizontal className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
-              عدّل الحجم والمقاس واللون
-            </h3>
-            <p className="text-sm text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
-              تحكّم بموضع وحجم الطباعة (أمام أو ظهر للهودي) واحسب مقاسك بدقة حسب الطول والوزن.
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 space-y-3">
-            <div className="flex items-center justify-between text-[#6b6b6b] dark:text-[#9b9b9b]">
-              <span className="text-sm font-bold tabular-nums">03</span>
-              <Send className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
-              أرسل الطلب عبر واتساب
-            </h3>
-            <p className="text-sm text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
-              احصل على ملخص كامل مع صورة التصميم النهائية وأرسلها مباشرة عبر واتساب للتنفيذ والشحن.
-            </p>
-          </div>
         </div>
       </section>
     </div>

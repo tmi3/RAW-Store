@@ -301,18 +301,36 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => go('products')}
-              className="hover:text-[#0b0b0b] dark:hover:text-[#f4f4f4] transition-colors cursor-pointer"
+            <a
+              href="https://www.instagram.com/tm.i3?jplx=MXFsdmNzNzEwdXEzeA%3D%3D&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
             >
-              المنتجات
-            </button>
+              <span>صنع:</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-3.5 h-3.5 text-white shrink-0"
+                aria-hidden="true"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <circle cx="12" cy="12" r="4.5" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              <span dir="ltr" className="font-medium tracking-wide">
+                tm.i3
+              </span>
+            </a>
             <button
               type="button"
               onClick={() => setIsDark((d) => !d)}
               aria-label={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-[#0b0b0b] dark:hover:border-[#f4f4f4] hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-[#0b0b0b]/12 dark:hover:ring-[#f4f4f4]/25 hover:shadow-[0_0_14px_rgba(11,11,11,0.14)] dark:hover:shadow-[0_0_18px_rgba(244,244,244,0.22)] transition-all duration-200 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
             >
               {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               <span>{isDark ? 'فاتح' : 'داكن'}</span>
