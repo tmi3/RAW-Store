@@ -59,6 +59,7 @@ export interface OrderState {
   aiBusy: boolean;
   customPrice?: number | null;
   shippingLocationId?: number | null;
+  readyDesignNumber?: number | null;
 }
 
 export const WA_NUMBER = '963968635504';

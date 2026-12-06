@@ -39,6 +39,7 @@ function createInitialState(): OrderState {
     aiBusy: false,
     customPrice: null,
     shippingLocationId: null,
+    readyDesignNumber: null,
   };
 }
 
@@ -119,6 +120,7 @@ export default function App() {
       aiBusy: false,
       customPrice: null,
       shippingLocationId: null,
+      readyDesignNumber: null,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -231,6 +233,7 @@ export default function App() {
       aiBusy: false,
       customPrice: readyPrice,
       shippingLocationId: null,
+      readyDesignNumber: slotIndex + 1,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);

@@ -293,6 +293,7 @@ export function formatOrderText(state: OrderState): string {
     '🖤 طلب جديد من RAW STORE',
     '',
     `المنتج: ${pr.name}`,
+    ...(state.readyDesignNumber ? [`رقم التصميم: ${state.readyDesignNumber}`] : []),
     `وصف التصميم: ${desc}`,
     `الاسم: ${state.name}`,
     ...(isHoodie ? [`المقاس: ${state.size || 'M'}`] : []),

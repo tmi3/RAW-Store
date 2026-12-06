@@ -150,6 +150,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   >
                     <div>
                       <div className="group relative aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424] transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_24px_3px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_28px_3px_rgba(255,244,214,0.36)]">
+                        <span className="pointer-events-none absolute top-2 right-2 z-10 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
+                          {slot.idx + 1}
+                        </span>
                         {slot.image && (
                           <>
                             <img

@@ -24,11 +24,9 @@ import {
   getRealPhotoUrl,
 } from '../types/store';
 import {
-  buildExportPng,
   fileToDataUrl,
   formatOrderText,
   getProductPreviewSrc,
-  loadImage,
   mockSvg,
   pickSize,
   renderComposite,
@@ -94,11 +92,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const previewImgRef = useRef<HTMLImageElement | null>(null);
   const summaryRef = useRef<HTMLDivElement | null>(null);
-  const cachedPreviewBlobRef = useRef<Blob | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
   const [baseImgFailed, setBaseImgFailed] = useState(false);
   const [shippingCityFilter, setShippingCityFilter] = useState('');
@@ -187,39 +182,6 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   );
 
   const previewSrc = state.compositeUrl || (state.designSvg ? fallbackMockSrc : basePreviewSrc);
-
-  useEffect(() => {
-    cachedPreviewBlobRef.current = null;
-    if (state.step !== 'sum' || !previewSrc) return;
-    let cancelled = false;
-
-    const prepareBlob = async () => {
-      try {
-        const loaded = await loadImage(previewSrc);
-        const w = loaded.naturalWidth || 800;
-        const h = loaded.naturalHeight || 800;
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.drawImage(loaded, 0, 0, w, h);
-        const blob = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob((b) => resolve(b), 'image/png'),
-        );
-        if (!cancelled && blob) {
-          cachedPreviewBlobRef.current = blob;
-        }
-      } catch {
-        // Fallback export will run on click if pre-cache fails
-      }
-    };
-
-    prepareBlob();
-    return () => {
-      cancelled = true;
-    };
-  }, [state.step, previewSrc]);
 
   const stepsOrder: Step[] = isHoodie
     ? ['upload', 'size', 'color', 'info', 'sum']
@@ -412,15 +374,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     onGo('sum');
   };
 
-  const copyTextToClipboard = async (text: string): Promise<boolean> => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch {
-      // Fallback to execCommand below
-    }
+  const copyTextSync = (text: string): boolean => {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -434,6 +388,9 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
       ok = false;
     }
     ta.remove();
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(text).catch(() => {});
+    }
     return ok;
   };
 
@@ -455,109 +412,20 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     return lines.length > 0 ? lines.join('\n') : formatOrderText(state);
   };
 
-  const exportDisplayedPreviewBlob = async (): Promise<Blob> => {
-    const imgEl = previewImgRef.current;
-    const src = imgEl?.currentSrc || imgEl?.src || previewSrc;
-    if (src) {
-      try {
-        const loaded =
-          imgEl && imgEl.complete && imgEl.naturalWidth > 0 ? imgEl : await loadImage(src);
-        const w = loaded.naturalWidth || 800;
-        const h = loaded.naturalHeight || 800;
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(loaded, 0, 0, w, h);
-          const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob((b) => resolve(b), 'image/png'),
-          );
-          if (blob) return blob;
-        }
-      } catch {
-        // Fallback to buildExportPng below
-      }
-    }
-    return buildExportPng(state);
-  };
-
-  const downloadBlob = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
-  };
-
-  const handleShareOrder = async () => {
+  const handleShareOrder = () => {
     const text = getSummaryDivText();
-    setIsExporting(true);
-    const cachedBlob = cachedPreviewBlobRef.current;
-    const blobPromise = cachedBlob ? Promise.resolve(cachedBlob) : exportDisplayedPreviewBlob();
+    copyTextSync(text);
 
-    let imageCopied = false;
+    const waLink = document.createElement('a');
+    waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    document.body.appendChild(waLink);
+    waLink.click();
+    waLink.remove();
 
-    try {
-      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-        try {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              'image/png': blobPromise,
-            }),
-          ]);
-          imageCopied = true;
-        } catch {
-          try {
-            const resolvedBlob = await blobPromise;
-            await navigator.clipboard.write([
-              new ClipboardItem({
-                'image/png': resolvedBlob,
-              }),
-            ]);
-            imageCopied = true;
-          } catch {
-            await copyTextToClipboard(text);
-          }
-        }
-      } else {
-        await copyTextToClipboard(text);
-      }
-
-      const isIOS =
-        typeof navigator !== 'undefined' &&
-        (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-
-      if (!isIOS || !imageCopied) {
-        try {
-          const blob = await blobPromise;
-          downloadBlob(blob, 'raw-store-design.png');
-        } catch {
-          // Ignore download failure so WhatsApp still opens with full text
-        }
-      }
-
-      const waLink = document.createElement('a');
-      waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-      waLink.target = '_blank';
-      waLink.rel = 'noopener noreferrer';
-      document.body.appendChild(waLink);
-      waLink.click();
-      waLink.remove();
-
-      onToast(
-        imageCopied
-          ? 'تم نسخ الصورة وفتح واتساب مع كامل تفاصيل الطلب — اضغط «لصق» داخل المحادثة ثم إرسال ❤️'
-          : 'تم حفظ الصورة وفتح واتساب مع تفاصيل الطلب — أرفق الصورة في المحادثة ثم إرسال ❤️',
-      );
-      window.setTimeout(() => onGo('wait'), 500);
-    } finally {
-      setIsExporting(false);
-    }
+    onToast('تم نسخ ملخص الطلب وفتح واتساب مع الرسالة جاهزة في المحادثة ❤️');
+    window.setTimeout(() => onGo('wait'), 500);
   };
 
   const handleBackStep = () => {
@@ -737,7 +605,6 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
               className="group relative w-full rounded-xl overflow-hidden bg-[#e9e9e9] block cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
             >
               <img
-                ref={previewImgRef}
                 src={previewSrc}
                 alt="معاينة المنتج المباشرة"
                 referrerPolicy="no-referrer"
@@ -1347,6 +1214,12 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">المنتج</span>
                     <span className="font-bold">{product.name}</span>
                   </div>
+                  {state.readyDesignNumber != null && (
+                    <div className="flex justify-between gap-4 py-2.5">
+                      <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">رقم التصميم</span>
+                      <span className="font-bold tabular-nums">{state.readyDesignNumber}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between gap-4 py-2.5">
                     <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">وصف التصميم</span>
                     <span className="font-bold text-left">{effectiveDescription}</span>
@@ -1422,16 +1295,15 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
                   <button
                     type="button"
-                    disabled={isExporting}
                     onClick={handleShareOrder}
-                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#25d366]/45 hover:shadow-[0_0_32px_4px_rgba(37,211,102,0.58)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
+                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#25d366]/45 hover:shadow-[0_0_32px_4px_rgba(37,211,102,0.58)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     <Share2 className="w-5 h-5" />
-                    <span>إرسال الطلب مع الصورة عبر واتساب</span>
+                    <span>إرسال الطلب عبر واتساب</span>
                   </button>
 
                   <p className="text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
-                    عند الضغط يتم إرسال ملخص الطلب مع الصورة إلى واتساب مباشرة على الهاتف، أو فتح واتساب مع النص جاهزاً ونسخ الصورة للصقها مباشرة.
+                    عند الضغط يتم نسخ ملخص الطلب وفتح محادثة واتساب مع نص الطلب جاهزاً للإرسال.
                   </p>
                 </div>
               </div>
