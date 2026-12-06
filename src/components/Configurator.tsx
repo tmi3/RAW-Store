@@ -3,8 +3,6 @@ import {
   ArrowRight,
   Camera,
   Check,
-  Copy,
-  Download,
   RotateCcw,
   Share2,
   Sparkles,
@@ -461,56 +459,13 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     window.setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
-  const handleCopyDivAndSaveImg = async () => {
-    const text = getSummaryDivText();
-    setIsExporting(true);
-    try {
-      const copied = await copyTextToClipboard(text);
-      const blob = await exportDisplayedPreviewBlob();
-      const isIOS =
-        typeof navigator !== 'undefined' &&
-        (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-
-      if (isIOS && navigator.canShare) {
-        const file = new File([blob], 'raw-store-design.png', { type: 'image/png' });
-        if (navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: 'RAW STORE' });
-            onToast(
-              copied
-                ? 'تم نسخ ملخص الطلب وحفظ الصورة بنجاح ❤️'
-                : 'تم حفظ الصورة، يرجى نسخ ملخص الطلب يدوياً',
-            );
-            return;
-          } catch (err) {
-            if (err instanceof Error && err.name === 'AbortError') {
-              if (copied) {
-                onToast('تم نسخ ملخص الطلب بنجاح ❤️');
-              }
-              return;
-            }
-          }
-        }
-      }
-
-      downloadBlob(blob, 'raw-store-design.png');
-      onToast(
-        copied
-          ? 'تم نسخ ملخص الطلب وحفظ الصورة في جهازك ❤️'
-          : 'تم حفظ الصورة، يرجى نسخ ملخص الطلب يدوياً',
-      );
-    } catch {
-      onToast('تعذر حفظ الصورة، اضغط مطولاً على الصورة لحفظها');
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleCopyAll = async () => {
+  const handleShareOrder = async () => {
     const text = getSummaryDivText();
     setIsExporting(true);
     const blobPromise = exportDisplayedPreviewBlob();
+
+    let textCopied = false;
+    let imageCopied = false;
 
     try {
       if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
@@ -521,8 +476,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
               'text/plain': new Blob([text], { type: 'text/plain' }),
             }),
           ]);
-          onToast('تم نسخ الصورة وملخص الطلب بنجاح ❤️');
-          return;
+          textCopied = true;
+          imageCopied = true;
         } catch {
           try {
             const resolvedBlob = await blobPromise;
@@ -532,77 +487,42 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 'text/plain': new Blob([text], { type: 'text/plain' }),
               }),
             ]);
-            onToast('تم نسخ الصورة وملخص الطلب بنجاح ❤️');
-            return;
+            textCopied = true;
+            imageCopied = true;
           } catch {
-            // Fall through to text copy + image download fallback
+            textCopied = await copyTextToClipboard(text);
           }
         }
+      } else {
+        textCopied = await copyTextToClipboard(text);
       }
 
-      const copied = await copyTextToClipboard(text);
       try {
         const blob = await blobPromise;
         downloadBlob(blob, 'raw-store-design.png');
-        onToast(
-          copied
-            ? 'تم نسخ ملخص الطلب وحفظ الصورة بنجاح ❤️'
-            : 'تم حفظ الصورة، يرجى نسخ ملخص الطلب يدوياً',
-        );
       } catch {
-        onToast(
-          copied
-            ? 'تم نسخ ملخص الطلب بنجاح ❤️ (تعذر نسخ الصورة)'
-            : 'تعذر نسخ الصورة وملخص الطلب',
-        );
+        // Ignore download failure so WhatsApp still opens with full text
       }
+
+      const waLink = document.createElement('a');
+      waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+      waLink.target = '_blank';
+      waLink.rel = 'noopener noreferrer';
+      document.body.appendChild(waLink);
+      waLink.click();
+      waLink.remove();
+
+      onToast(
+        imageCopied
+          ? 'تم نسخ الملخص وحفظ الصورة وفتح واتساب — الصق أو أرفق الصورة وأرسل ❤️'
+          : textCopied
+            ? 'تم نسخ الملخص وحفظ الصورة وفتح واتساب — أرفق الصورة في المحادثة ❤️'
+            : 'تم حفظ الصورة وفتح واتساب مع تفاصيل الطلب — أرفق الصورة في المحادثة ❤️',
+      );
+      window.setTimeout(() => onGo('wait'), 500);
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const handleSaveImage = async () => {
-    try {
-      setIsExporting(true);
-      const blob = await exportDisplayedPreviewBlob();
-      downloadBlob(blob, 'raw-store-design.png');
-      onToast('تم حفظ صورة التصميم بنجاح');
-    } catch {
-      onToast('تعذر حفظ الصورة، اضغط مطولاً على الصورة لحفظها');
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleShareOrder = async () => {
-    const text = getSummaryDivText();
-    try {
-      setIsExporting(true);
-      const blob = await exportDisplayedPreviewBlob();
-      const file = new File([blob], 'raw-store-design.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text });
-        onGo('wait');
-        return;
-      }
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') {
-        return;
-      }
-    } finally {
-      setIsExporting(false);
-    }
-
-    await handleCopyAll();
-    onToast('تم فتح واتساب مع ملخص الطلب — الصق الصورة في المحادثة وأرسلها');
-    const a = document.createElement('a');
-    a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => onGo('wait'), 500);
   };
 
   const handleBackStep = () => {
@@ -1460,27 +1380,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
               </div>
 
               <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 space-y-3">
-                <button
-                  type="button"
-                  disabled={isExporting}
-                  onClick={handleCopyDivAndSaveImg}
-                  className="w-full py-4 px-5 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
-                >
-                  <Copy className="w-5 h-5" />
-                  <span>نسخ ملخص الطلب وحفظ الصورة</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isExporting}
-                  onClick={handleSaveImage}
-                  className="w-full py-3.5 px-5 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.32)] transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
-                >
-                  <Download className="w-5 h-5" />
-                  <span>حفظ صورة التصميم</span>
-                </button>
-
-                <div className="pt-2 space-y-3">
+                <div className="space-y-3">
                   <p className="text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
                     أرسل معلوماتك هنا 👇
                   </p>
