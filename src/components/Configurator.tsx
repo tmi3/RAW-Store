@@ -5,7 +5,6 @@ import {
   Check,
   Copy,
   Download,
-  MessageCircle,
   RotateCcw,
   Share2,
   Sparkles,
@@ -464,23 +463,53 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
   const handleCopyAll = async () => {
     const text = getSummaryDivText();
-    const copied = await copyTextToClipboard(text);
+    setIsExporting(true);
+    const blobPromise = exportDisplayedPreviewBlob();
 
     try {
-      setIsExporting(true);
-      const blob = await exportDisplayedPreviewBlob();
-      downloadBlob(blob, 'raw-store-design.png');
-      onToast(
-        copied
-          ? 'تم نسخ ملخص الطلب وحفظ الصورة بنجاح ❤️'
-          : 'تم حفظ الصورة، يرجى نسخ ملخص الطلب يدوياً',
-      );
-    } catch {
-      onToast(
-        copied
-          ? 'تم نسخ ملخص الطلب بنجاح ❤️ (تعذر حفظ الصورة تلقائياً)'
-          : 'تعذر نسخ الملخص وحفظ الصورة',
-      );
+      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'image/png': blobPromise,
+              'text/plain': new Blob([text], { type: 'text/plain' }),
+            }),
+          ]);
+          onToast('تم نسخ الصورة وملخص الطلب بنجاح ❤️');
+          return;
+        } catch {
+          try {
+            const resolvedBlob = await blobPromise;
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'image/png': resolvedBlob,
+                'text/plain': new Blob([text], { type: 'text/plain' }),
+              }),
+            ]);
+            onToast('تم نسخ الصورة وملخص الطلب بنجاح ❤️');
+            return;
+          } catch {
+            // Fall through to text copy + image download fallback
+          }
+        }
+      }
+
+      const copied = await copyTextToClipboard(text);
+      try {
+        const blob = await blobPromise;
+        downloadBlob(blob, 'raw-store-design.png');
+        onToast(
+          copied
+            ? 'تم نسخ ملخص الطلب وحفظ الصورة بنجاح ❤️'
+            : 'تم حفظ الصورة، يرجى نسخ ملخص الطلب يدوياً',
+        );
+      } catch {
+        onToast(
+          copied
+            ? 'تم نسخ ملخص الطلب بنجاح ❤️ (تعذر نسخ الصورة)'
+            : 'تعذر نسخ الصورة وملخص الطلب',
+        );
+      }
     } finally {
       setIsExporting(false);
     }
@@ -500,11 +529,11 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   };
 
   const handleShareOrder = async () => {
+    const text = getSummaryDivText();
     try {
       setIsExporting(true);
-      const blob = await buildExportPng(state);
+      const blob = await exportDisplayedPreviewBlob();
       const file = new File([blob], 'raw-store-design.png', { type: 'image/png' });
-      const text = formatOrderText(state);
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], text });
         onGo('wait');
@@ -512,7 +541,6 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
-        setIsExporting(false);
         return;
       }
     } finally {
@@ -520,12 +548,14 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     }
 
     await handleCopyAll();
-    onToast('انسخ الرسالة والصقها في واتساب مع الصورة');
+    onToast('تم فتح واتساب مع ملخص الطلب — الصق الصورة في المحادثة وأرسلها');
     const a = document.createElement('a');
-    a.href = `https://wa.me/${WA_NUMBER}`;
+    a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
     a.click();
+    a.remove();
     window.setTimeout(() => onGo('wait'), 500);
   };
 
@@ -538,8 +568,6 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     else if (state.step === 'wait') onGo('sum');
   };
 
-  const orderSummaryText = formatOrderText(state);
-  const waTextHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(orderSummaryText)}`;
   const effectiveDescription =
     state.notes.trim() || state.aiDesc || 'تصميم مرفوع من العميل (الصورة مرفقة)';
 
@@ -1393,7 +1421,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   className="w-full py-4 px-5 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#0b0b0b]/15 dark:hover:ring-[#f4f4f4]/30 hover:shadow-[0_0_24px_rgba(11,11,11,0.26)] dark:hover:shadow-[0_0_28px_rgba(244,244,244,0.36)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
                 >
                   <Copy className="w-5 h-5" />
-                  <span>نسخ ملخص الطلب وحفظ الصورة</span>
+                  <span>نسخ الصورة وملخص الطلب</span>
                 </button>
 
                 <button
@@ -1421,19 +1449,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     <span>إرسال الطلب مع الصورة عبر واتساب</span>
                   </button>
 
-                  <a
-                    href={waTextHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => window.setTimeout(() => onGo('wait'), 400)}
-                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#25d366]/30 hover:shadow-[0_0_28px_rgba(37,211,102,0.45)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] inline-flex items-center justify-center gap-2 no-underline"
-                  >
-                    <MessageCircle className="w-5 h-5" />
-                    <span>إرسال النص فقط عبر واتساب</span>
-                  </a>
-
                   <p className="text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
-                    زر «مع الصورة» يفتح قائمة المشاركة في هاتفك، اختر واتساب والصورة والنص يُرفقان معاً. إذا لم يدعمه متصفحك: اضغط «نسخ» ثم الصق في واتساب (قد يلصق الصورة والنص معاً)، أو احفظ الصورة وأرفقها يدوياً.
+                    عند الضغط يتم إرسال ملخص الطلب مع الصورة إلى واتساب مباشرة على الهاتف، أو فتح واتساب مع النص جاهزاً ونسخ الصورة للصقها مباشرة.
                   </p>
                 </div>
               </div>
