@@ -43,8 +43,12 @@ function sanitizeSvg(rawSvg: string): string {
     .replace(/<\?xml[\s\S]*?\?>/gi, '')
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+    .replace(/<(?:iframe|object|embed)\b[\s\S]*?(?:<\/(?:iframe|object|embed)>|\/>)/gi, '')
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(?:xlink:)?href\s*=\s*(?:"(?:javascript:|https?:|\/\/)[^"]*"|'(?:javascript:|https?:|\/\/)[^']*')/gi, '')
+    .replace(
+      /(?:xlink:)?href\s*=\s*(?:"(?:javascript:|https?:|\/\/|data:text\/html)[^"]*"|'(?:javascript:|https?:|\/\/|data:text\/html)[^']*')/gi,
+      '',
+    )
     .trim();
 
   if (/^<svg\b(?![^>]*\bxmlns=)/i.test(cleaned)) {
@@ -215,7 +219,7 @@ async function startServer() {
     });
   }
 
-  const port = 3000;
+  const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
     console.log(`RAW STORE server listening on http://0.0.0.0:${port}`);
   });

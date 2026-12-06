@@ -32,7 +32,7 @@ export function mockSvg(
     const im = designSvg
       ? `<image href="${du}" x="92" y="130" width="156" height="156" filter="url(#fw)"/>`
       : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs>
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs>
 <linearGradient id="cy" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
 <radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <filter id="fw"><feTurbulence baseFrequency=".02" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs>
@@ -51,7 +51,7 @@ export function mockSvg(
   const bodyPath =
     'M135 42Q200 98 265 42L330 64Q372 92 385 172L392 332L335 340L322 244L318 418L82 418L78 244L65 340L8 332L15 172Q28 92 70 64Z';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440"><defs>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440"><defs>
 <path id="b" d="${bodyPath}"/>
 <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".28" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${lite ? 0 : 0.07}"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
 <linearGradient id="sv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
@@ -124,7 +124,7 @@ export function fileToDataUrl(file: File, maxDim = 1000): Promise<string | null>
 }
 
 export function wrapImageInDesignSvg(dataUrl: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><image href="${dataUrl}" width="400" height="400" preserveAspectRatio="xMidYMid meet"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><image href="${dataUrl}" width="400" height="400" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
 
 export async function renderComposite(params: {
@@ -140,10 +140,13 @@ export async function renderComposite(params: {
 
   const activeColor = colorName || getDefaultColor(product);
   const colorHex = COLORS[product][activeColor] || COLORS[product][getDefaultColor(product)];
-  const baseMockSvg = mockSvg(product, colorHex, null, place).replace(
-    '<svg ',
-    `<svg width="800" height="${product === 'mug' ? 800 : 880}" `,
-  );
+  const baseMockSvg = mockSvg(product, colorHex, null, place)
+    .replace(/\swidth="[^"]*"/i, '')
+    .replace(/\sheight="[^"]*"/i, '')
+    .replace(
+      '<svg ',
+      `<svg width="800" height="${product === 'mug' ? 800 : 880}" `,
+    );
   const realPhoto = getRealPhotoUrl(product, activeColor, place);
   const baseSrc = customPhoto || realPhoto || svgToDataUri(baseMockSvg);
 
