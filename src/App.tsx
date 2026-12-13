@@ -297,7 +297,7 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b]">
           <div className="flex items-center gap-3">
             <span className="font-display-en font-bold tracking-[0.2em] text-[#0b0b0b] dark:text-[#f4f4f4]">
-              RAW STORE
+              KIRO STORE
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-display-en tracking-[0.22em]">YOUR STYLE, OUR DESIGN.</span>

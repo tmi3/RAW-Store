@@ -290,7 +290,7 @@ export function formatOrderText(state: OrderState): string {
   const totalPrice = basePrice + (shippingLoc ? getShippingFeeSyp(shippingLoc.fee) : 0);
 
   return [
-    '🖤 طلب جديد من RAW STORE',
+    '🖤 طلب جديد من KIRO STORE',
     '',
     `المنتج: ${pr.name}`,
     ...(state.readyDesignNumber ? [`رقم التصميم: ${state.readyDesignNumber}`] : []),

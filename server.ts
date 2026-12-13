@@ -80,7 +80,7 @@ function buildSystemInstruction(
       : '';
 
   return (
-    `أنت RAW AI، مصمم ومساعد ذكي لمتجر RAW STORE (YOUR STYLE, OUR DESIGN). ` +
+    `أنت KIRO AI، مصمم ومساعد ذكي لمتجر KIRO STORE (YOUR STYLE, OUR DESIGN). ` +
     `تتكلم بالعربية بلهجة شامية بسيطة ودافئة، وتفهم الزبون بأي أسلوب (حتى الإنجليزية أو الأخطاء الإملائية)، وتجيب بإجابات قصيرة ومنظمة (لا تتجاوز 120 كلمة في الردود النصية). ` +
     `تصمم وتجيب عن أي سؤال يخص ${p.name}. ` +
     `أجب بدقة عن أي سؤال مهما كان: الأسعار والألوان والمقاسات وأماكن التصميم وطرق الطباعة والخامات والعناية والغسيل والمتانة ونصائح الاختيار والمقارنات وأفكار الهدايا والاستخدام، مستعيناً بمعلومات المتجر التالية ومعرفتك العامة بهذا النوع من المنتجات. ` +
@@ -221,7 +221,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`RAW STORE server listening on http://0.0.0.0:${port}`);
+    console.log(`KIRO STORE server listening on http://0.0.0.0:${port}`);
   });
 }
 

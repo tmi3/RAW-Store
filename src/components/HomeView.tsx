@@ -109,7 +109,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 text-center lg:text-right space-y-5">
             <div className="font-display-en text-5xl sm:text-6xl lg:text-7xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4]">
-              RAW STORE
+              KIRO STORE
             </div>
             <p className="font-display-en text-xs sm:text-sm tracking-[0.32em] text-[#6b6b6b] dark:text-[#9b9b9b] uppercase">
               YOUR STYLE, OUR DESIGN.
@@ -119,7 +119,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <span className="block mt-2">أنت بتصمم ستايلك بنفسك.</span>
             </h1>
             <p className="text-base sm:text-lg text-[#6b6b6b] dark:text-[#9b9b9b] max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              ارفع تصميمك الخاص أو صمّمه بمساعدة RAW AI، شاهد المعاينة الواقعية فوراً على الهودي أو الكوب، حدّد مقاسك ولونك المفضل، وأرسل طلبك بضغطة زر.
+              ارفع تصميمك الخاص أو صمّمه بمساعدة KIRO AI، شاهد المعاينة الواقعية فوراً على الهودي أو الكوب، حدّد مقاسك ولونك المفضل، وأرسل طلبك بضغطة زر.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
               <button

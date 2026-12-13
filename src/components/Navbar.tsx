@@ -25,7 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={onNavigateHome}
           className="font-display-en text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-85 hover:drop-shadow-[0_0_14px_rgba(245,185,75,0.65)] dark:hover:drop-shadow-[0_0_16px_rgba(255,244,214,0.55)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b0b0b] dark:focus-visible:ring-[#f4f4f4] rounded px-1.5 py-0.5"
         >
-          RAW STORE
+          KIRO STORE
         </button>
 
         {/* Zone 2: Clean single-line text nav links */}

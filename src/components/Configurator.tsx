@@ -324,7 +324,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
           aiDesc: prev.aiUsed && prev.aiDesc ? `${prev.aiDesc} ← تعديل: ${q}` : q,
           aiUsed: true,
           designSvg: generatedSvg,
-          designPreviewName: 'تصميم RAW AI',
+          designPreviewName: 'تصميم KIRO AI',
           pos: getDefaultPosition(productId, nextPlace, nextColor, Boolean(prev.customPhoto)),
         };
       });
@@ -502,7 +502,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
               أهلاً فيك ❤️
             </h2>
             <p className="text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
-              تم تأكيد طلبك بنجاح من RAW STORE 🖤
+              تم تأكيد طلبك بنجاح من KIRO STORE 🖤
             </p>
             <p className="text-sm sm:text-base text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
               شكراً لثقتك فينا واختيارك إلنا! رح نبدأ بتجهيز طلبك بأعلى جودة واهتمام بالتفاصيل، ورح نتواصل معك عند تجهيز الأوردر وتأكيد الشحن.
@@ -511,7 +511,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
           <div className="pt-2 border-t border-[#dcdcdc] dark:border-[#2c2c2c]">
             <div className="font-display-en text-xl font-bold tracking-[0.2em] text-[#0b0b0b] dark:text-[#f4f4f4]">
-              RAW STORE
+              KIRO STORE
             </div>
             <div className="font-display-en text-xs tracking-[0.28em] text-[#6b6b6b] dark:text-[#9b9b9b] mt-1">
               YOUR STYLE, OUR DESIGN.
@@ -705,13 +705,13 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 )}
               </div>
 
-              {/* RAW AI Designer & Assistant Card */}
+              {/* KIRO AI Designer & Assistant Card */}
               <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[#0b0b0b] dark:text-[#f4f4f4]" />
                     <p className="text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
-                      RAW AI: صمّم أو اسأل
+                      KIRO AI: صمّم أو اسأل
                     </p>
                   </div>
                 </div>

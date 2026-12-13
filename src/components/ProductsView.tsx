@@ -44,7 +44,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             شو بدك تصمم؟
           </h2>
           <p className="text-sm text-[#6b6b6b] dark:text-[#9b9b9b] mt-1">
-            اختر المنتج الذي يناسب ذوقك لتبدأ رفع تصميمك أو تصميمه مع RAW AI.
+            اختر المنتج الذي يناسب ذوقك لتبدأ رفع تصميمك أو تصميمه مع KIRO AI.
           </p>
         </div>
         <button
