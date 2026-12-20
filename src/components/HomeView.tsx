@@ -139,12 +139,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="lg:col-span-12">
             <div
               id="ready-designs"
-              className="scroll-mt-24 bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6"
+              className="scroll-mt-24 bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-2.5 sm:p-3"
             >
-              <h2 className="text-lg sm:text-xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] mb-4">
+              <h2 className="text-lg sm:text-xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] mb-2.5 px-1">
                 تصاميم جاهزة
               </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                 {READY_DESIGN_SLOTS.map((slot) => (
                   <div
                     key={slot.id}
