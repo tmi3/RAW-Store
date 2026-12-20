@@ -37,7 +37,6 @@ import {
   SHIPPING_CITIES,
   SHIPPING_LOCATIONS,
   formatShippingFee,
-  getShippingFeeSyp,
   normalizeArabicSearch,
 } from '../data/shippingLocations';
 
@@ -104,10 +103,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     [state.shippingLocationId],
   );
 
-  const shippingFeeSyp = selectedShippingLocation
-    ? getShippingFeeSyp(selectedShippingLocation.fee)
-    : 0;
-  const totalPrice = effectivePrice + shippingFeeSyp;
+  const shippingFee = selectedShippingLocation ? selectedShippingLocation.fee : 0;
+  const totalPrice = effectivePrice + shippingFee;
 
   const filteredShippingLocations = useMemo(() => {
     const q = normalizeArabicSearch(shippingQuery);
@@ -191,8 +188,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     upload: 'التصميم',
     size: 'المقاس',
     color: 'اللون',
-    info: 'الاستلام',
-    sum: 'الملخص',
+    info: 'معلومات الطلب',
+    sum: 'تأكيد الطلب',
   };
 
   const handleDesignFile = async (file: File | undefined | null) => {
@@ -594,7 +591,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 {product.name} · {activeColorName}
                 {isHoodie ? ` · ${state.place === 'back' ? 'الظهر' : 'الأمام'}` : ''}
               </span>
-              <span className="font-bold tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
+              <span dir="ltr" className="font-bold tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
                 {formatPrice(effectivePrice)}
               </span>
             </div>
@@ -1180,16 +1177,34 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     ))}
                   </select>
 
-                  {selectedShippingLocation && (
-                    <div className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#f6f6f6] dark:bg-[#0a0a0a] px-4 py-2.5 flex items-center justify-between gap-3 text-sm">
+                  <div className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#f6f6f6] dark:bg-[#0a0a0a] px-4 py-3 space-y-2 text-sm">
+                    <div className="flex items-center justify-between gap-3">
                       <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">
-                        أجرة الشحن ({selectedShippingLocation.town} · {selectedShippingLocation.branch})
+                        سعر {product.name}
                       </span>
-                      <span className="font-black tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
-                        {formatShippingFee(selectedShippingLocation.fee)}
+                      <span dir="ltr" className="font-bold tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
+                        {formatPrice(effectivePrice)}
                       </span>
                     </div>
-                  )}
+                    {selectedShippingLocation && (
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">
+                          أجرة الشحن ({selectedShippingLocation.town} · {selectedShippingLocation.branch})
+                        </span>
+                        <span dir="ltr" className="font-bold tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
+                          {formatShippingFee(selectedShippingLocation.fee)}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#dcdcdc] dark:border-[#2c2c2c]">
+                      <span className="font-bold text-[#0b0b0b] dark:text-[#f4f4f4]">
+                        السعر الإجمالي
+                      </span>
+                      <span dir="ltr" className="font-black tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
+                        {formatPrice(totalPrice)}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1262,7 +1277,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   </div>
                   <div className="flex justify-between gap-4 py-2.5">
                     <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">سعر {product.name}</span>
-                    <span className="font-bold tabular-nums">{formatPrice(effectivePrice)}</span>
+                    <span dir="ltr" className="font-bold tabular-nums">{formatPrice(effectivePrice)}</span>
                   </div>
                   {selectedShippingLocation && (
                     <>
@@ -1274,7 +1289,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                       </div>
                       <div className="flex justify-between gap-4 py-2.5">
                         <span className="text-[#6b6b6b] dark:text-[#9b9b9b]">أجرة الشحن</span>
-                        <span className="font-bold tabular-nums">
+                        <span dir="ltr" className="font-bold tabular-nums">
                           {formatShippingFee(selectedShippingLocation.fee)}
                         </span>
                       </div>
@@ -1282,7 +1297,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   )}
                   <div className="flex justify-between gap-4 pt-3 pb-1 text-lg">
                     <span className="font-bold text-[#6b6b6b] dark:text-[#9b9b9b]">السعر الإجمالي</span>
-                    <span className="font-black tabular-nums">{formatPrice(totalPrice)}</span>
+                    <span dir="ltr" className="font-black tabular-nums">{formatPrice(totalPrice)}</span>
                   </div>
                 </div>
               </div>

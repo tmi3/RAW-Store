@@ -24,7 +24,8 @@ export function getShippingFeeSyp(usdFee: number): number {
 }
 
 export function formatShippingFee(fee: number): string {
-  return `${getShippingFeeSyp(fee)} ل.س`;
+  const rounded = Math.round(fee * 100) / 100;
+  return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
 }
 
 export const SHIPPING_LOCATIONS: ShippingLocation[] = [

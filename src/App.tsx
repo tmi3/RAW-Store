@@ -128,9 +128,14 @@ export default function App() {
   const buyReadyDesign = useCallback((slotIndex: number) => {
     const product: ProductId = 'hoodie';
     const readyColor =
-      slotIndex === 0 || slotIndex === 2 || slotIndex === 4 || slotIndex === 9
+      slotIndex === 0 || slotIndex === 2 || slotIndex === 4 || slotIndex === 9 || slotIndex === 10
         ? 'أبيض'
-        : slotIndex === 1 || slotIndex === 3 || slotIndex === 6 || slotIndex === 7 || slotIndex === 8
+        : slotIndex === 1 ||
+            slotIndex === 3 ||
+            slotIndex === 6 ||
+            slotIndex === 7 ||
+            slotIndex === 8 ||
+            slotIndex === 11
           ? 'أسود'
           : slotIndex === 5
             ? 'أسود وأبيض'
@@ -151,27 +156,40 @@ export default function App() {
                   : slotIndex === 6
                     ? '/assets/aistudio/DE4CB1D6-7DFD-4B3F-9F31-E90C6745B9F5_f4fee05e.jpeg'
                     : slotIndex === 7
-                      ? '/assets/aistudio/11BFF0B7-78AE-4BE1-88D1-1D2027871F59_d191f650.jpeg'
+                      ? '/src/assets/images/ready_design_8_clean_1797472216242.jpg'
                       : slotIndex === 8
-                        ? '/assets/aistudio/FDA033E5-CB6C-4209-82DF-40A83B9CC2E0_b1667fae.jpeg'
+                        ? '/src/assets/images/ready_design_9_clean_1797472198278.jpg'
                         : slotIndex === 9
-                          ? '/assets/aistudio/53AEC791-4CE1-4F2D-8F14-D08E23C82B6E_b4da97b2.jpeg'
-                          : null;
+                          ? '/src/assets/images/ready_design_10_clean_1797472198171.jpg'
+                          : slotIndex === 10
+                            ? '/assets/aistudio/65254E22-03B0-409C-BD9E-9278C22EDE7E_905e3cdf.jpeg'
+                            : slotIndex === 11
+                              ? '/assets/aistudio/CD3FE5B5-BC54-4C20-9E59-3E2FE490A0F4_a0c075a9.jpeg'
+                              : null;
     const readyPrice =
-      slotIndex === 1 || slotIndex === 2 || slotIndex === 4 || slotIndex === 6 || slotIndex === 7
-        ? 2400
-        : slotIndex === 3 || slotIndex === 8
-          ? 2500
-          : slotIndex === 5
-            ? 4800
-            : slotIndex === 9
-              ? 2600
-              : null;
+      slotIndex === 1 || slotIndex === 2 || slotIndex === 5 || slotIndex === 6 || slotIndex === 7
+        ? 16
+        : slotIndex === 0 ||
+            slotIndex === 3 ||
+            slotIndex === 4 ||
+            slotIndex === 8 ||
+            slotIndex === 9 ||
+            slotIndex === 10 ||
+            slotIndex === 11
+          ? 17
+          : null;
     const readyPlace =
-      slotIndex === 4 || slotIndex === 6 || slotIndex === 7 || slotIndex === 9 ? 'back' : 'front';
+      slotIndex === 4 ||
+      slotIndex === 6 ||
+      slotIndex === 7 ||
+      slotIndex === 9 ||
+      slotIndex === 10 ||
+      slotIndex === 11
+        ? 'back'
+        : 'front';
     setState((prev) => ({
       ...prev,
-      step: 'info',
+      step: 'size',
       product,
       designSvg: null,
       designPreviewName: `تصميم جاهز #${slotIndex + 1}`,
@@ -180,10 +198,10 @@ export default function App() {
       place: readyPlace,
       color: readyColor,
       pos: getDefaultPosition(product, readyPlace, readyColor, Boolean(readyPhoto)),
-      size: product === 'hoodie' ? 'M' : null,
-      sizeAuto: product === 'hoodie' ? 'M' : null,
-      heightCm: product === 'hoodie' ? '175' : '',
-      weightKg: product === 'hoodie' ? '72' : '',
+      size: null,
+      sizeAuto: null,
+      heightCm: '',
+      weightKg: '',
       notes:
         slotIndex === 0
           ? 'هودي ابيض لعيد التحرير (تصميم جاهز #1)'
@@ -205,7 +223,11 @@ export default function App() {
                           ? 'هودي أسود BMW M4 (تصميم جاهز #9)'
                           : slotIndex === 9
                             ? 'هودي أبيض WHY NOT ME! (تصميم جاهز #10)'
-                            : `طلب تصميم جاهز #${slotIndex + 1}`,
+                            : slotIndex === 10
+                              ? 'هودي أبيض صبر (تصميم جاهز #11)'
+                              : slotIndex === 11
+                                ? 'هودي أسود صبر (تصميم جاهز #12)'
+                                : `طلب تصميم جاهز #${slotIndex + 1}`,
       msgs: [],
       aiUsed: false,
       aiDesc:
@@ -229,7 +251,11 @@ export default function App() {
                           ? 'هودي أسود BMW M4'
                           : slotIndex === 9
                             ? 'هودي أبيض WHY NOT ME!'
-                            : `تصميم جاهز #${slotIndex + 1}`,
+                            : slotIndex === 10
+                              ? 'هودي أبيض صبر'
+                              : slotIndex === 11
+                                ? 'هودي أسود صبر'
+                                : `تصميم جاهز #${slotIndex + 1}`,
       aiBusy: false,
       customPrice: readyPrice,
       shippingLocationId: null,
@@ -303,32 +329,58 @@ export default function App() {
             <span className="font-display-en tracking-[0.22em]">YOUR STYLE, OUR DESIGN.</span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <a
-              href="https://www.instagram.com/tm.i3?jplx=MXFsdmNzNzEwdXEzeA%3D%3D&utm_source=qr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
-            >
-              <span>صنع:</span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-3.5 h-3.5 text-white shrink-0"
-                aria-hidden="true"
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="font-semibold">صنع:</span>
+              <a
+                href="https://www.instagram.com/30.m._k?dmpr=amg0Y2JsOGIydWM5"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
               >
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                <circle cx="12" cy="12" r="4.5" />
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-              </svg>
-              <span dir="ltr" className="font-medium tracking-wide">
-                tm.i3
-              </span>
-            </a>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-3.5 h-3.5 text-white shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4.5" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span dir="ltr" className="font-medium tracking-wide">
+                  30.m._k
+                </span>
+              </a>
+              <a
+                href="https://www.instagram.com/tm.i3?jplx=MXFsdmNzNzEwdXEzeA%3D%3D&utm_source=qr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-3.5 h-3.5 text-white shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4.5" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span dir="ltr" className="font-medium tracking-wide">
+                  tm.i3
+                </span>
+              </a>
+            </div>
             <button
               type="button"
               onClick={() => setIsDark((d) => !d)}

@@ -12,7 +12,7 @@ import {
   getDefaultPosition,
   getRealPhotoUrl,
 } from '../types/store';
-import { SHIPPING_LOCATIONS, formatShippingFee, getShippingFeeSyp } from '../data/shippingLocations';
+import { SHIPPING_LOCATIONS, formatShippingFee } from '../data/shippingLocations';
 
 export function svgToDataUri(svg: string): string {
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -287,7 +287,7 @@ export function formatOrderText(state: OrderState): string {
     ? SHIPPING_LOCATIONS.find((l) => l.id === state.shippingLocationId)
     : undefined;
   const basePrice = state.customPrice ?? pr.price;
-  const totalPrice = basePrice + (shippingLoc ? getShippingFeeSyp(shippingLoc.fee) : 0);
+  const totalPrice = basePrice + (shippingLoc ? shippingLoc.fee : 0);
 
   return [
     '🖤 طلب جديد من KIRO STORE',

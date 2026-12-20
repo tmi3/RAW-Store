@@ -24,13 +24,13 @@ const PRODUCTS_INFO: Record<
 > = {
   hoodie: {
     name: 'هودي',
-    price: 2500,
+    price: 18,
     description: 'هودي قطني ثقيل بقصّة عصرية، مريح ودافئ ومناسب لكل الأيام.',
     colors: ['أسود', 'أبيض'],
   },
   mug: {
     name: 'كوب',
-    price: 550,
+    price: 15,
     description: 'كوب سيراميك عالي الجودة بطباعة واضحة تتحمل الاستخدام اليومي.',
     colors: ['أبيض', 'أسود', 'رمادي'],
   },
@@ -70,8 +70,8 @@ function buildSystemInstruction(
   const colorList = p.colors.join(isHoodie ? ' أو ' : '، ');
 
   const storeInfo = isHoodie
-    ? `الهودي: السعر ${p.price} ل.س. ${p.description} الألوان: ${p.colors.join(' أو ')} فقط. المقاسات: S حتى طول ${SIZE_RULES[0].h}سم ووزن ${SIZE_RULES[0].w}كغ، M حتى ${SIZE_RULES[1].h}سم و${SIZE_RULES[1].w}كغ، L لما فوق (يحددها الموقع بعد اعتماد التصميم من الطول والوزن ويمكن للزبون تغييرها). التصميم يوضع على الأمام (الصدر) أو الظهر.`
-    : `الكوب: السعر ${p.price} ل.س. ${p.description} الألوان المتوفرة: ${p.colors.join('، ')}.`;
+    ? `الهودي: السعر $${p.price}. ${p.description} الألوان: ${p.colors.join(' أو ')} فقط. المقاسات: S حتى طول ${SIZE_RULES[0].h}سم ووزن ${SIZE_RULES[0].w}كغ، M حتى ${SIZE_RULES[1].h}سم و${SIZE_RULES[1].w}كغ، L لما فوق (يحددها الموقع بعد اعتماد التصميم من الطول والوزن ويمكن للزبون تغييرها). التصميم يوضع على الأمام (الصدر) أو الظهر.`
+    : `الكوب: السعر $${p.price}. ${p.description} الألوان المتوفرة: ${p.colors.join('، ')}.`;
 
   const placementAndColorRule = isHoodie
     ? `السطر <place>front</place> للأمام أو <place>back</place> للظهر حسب طلب الزبون (إن لم يحدد: شعار صغير=أمام، رسمة كبيرة=ظهر)، والسطر <color>${p.colors[0]}</color> بلون الهودي المطلوب (${colorList}، الافتراضي ${p.colors[0]})`

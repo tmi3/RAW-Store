@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ZoomIn } from 'lucide-react';
-import { PRODUCTS, ProductId, formatPrice } from '../types/store';
+import { PRODUCTS, ProductId } from '../types/store';
 import { mockSvg, svgToDataUri } from '../utils/mockup';
 
 interface HomeViewProps {
@@ -16,7 +16,7 @@ const READY_DESIGN_SLOTS: Array<{
   image?: string;
   price?: string;
   description?: string;
-}> = Array.from({ length: 10 }, (_, idx) => ({
+}> = Array.from({ length: 12 }, (_, idx) => ({
   id: `ready-design-${idx + 1}`,
   idx,
   image:
@@ -35,24 +35,22 @@ const READY_DESIGN_SLOTS: Array<{
                 : idx === 6
                   ? '/assets/aistudio/DE4CB1D6-7DFD-4B3F-9F31-E90C6745B9F5_f4fee05e.jpeg'
                   : idx === 7
-                    ? '/assets/aistudio/11BFF0B7-78AE-4BE1-88D1-1D2027871F59_d191f650.jpeg'
+                    ? '/src/assets/images/ready_design_8_clean_1797472216242.jpg'
                     : idx === 8
-                      ? '/assets/aistudio/FDA033E5-CB6C-4209-82DF-40A83B9CC2E0_b1667fae.jpeg'
+                      ? '/src/assets/images/ready_design_9_clean_1797472198278.jpg'
                       : idx === 9
-                        ? '/assets/aistudio/53AEC791-4CE1-4F2D-8F14-D08E23C82B6E_b4da97b2.jpeg'
-                        : undefined,
+                        ? '/src/assets/images/ready_design_10_clean_1797472198171.jpg'
+                        : idx === 10
+                          ? '/assets/aistudio/65254E22-03B0-409C-BD9E-9278C22EDE7E_905e3cdf.jpeg'
+                          : idx === 11
+                            ? '/assets/aistudio/CD3FE5B5-BC54-4C20-9E59-3E2FE490A0F4_a0c075a9.jpeg'
+                            : undefined,
   price:
-    idx === 0
-      ? '2500 ل.س'
-      : idx === 1 || idx === 2 || idx === 4 || idx === 6 || idx === 7
-        ? '2400 ل.س'
-        : idx === 3 || idx === 8
-          ? '2500 ل.س'
-          : idx === 5
-            ? '4800 ل.س'
-            : idx === 9
-              ? '2600 ل.س'
-              : undefined,
+    idx === 0 || idx === 3 || idx === 4 || idx === 8 || idx === 9 || idx === 10 || idx === 11
+      ? '$17'
+      : idx === 1 || idx === 2 || idx === 5 || idx === 6 || idx === 7
+        ? '$16'
+        : undefined,
   description:
     idx === 0
       ? 'هودي ابيض لعيد التحرير'
@@ -74,7 +72,11 @@ const READY_DESIGN_SLOTS: Array<{
                       ? 'هودي أسود BMW M4'
                       : idx === 9
                         ? 'هودي أبيض WHY NOT ME!'
-                        : undefined,
+                        : idx === 10
+                          ? 'هودي أبيض صبر'
+                          : idx === 11
+                            ? 'هودي أسود صبر'
+                            : undefined,
 }));
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -106,8 +108,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
     <div className="space-y-16 sm:space-y-24 pb-12">
       {/* Section 1: Hero */}
       <section className="pt-8 sm:pt-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-7 text-center lg:text-right space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="lg:col-span-12 text-center lg:text-right space-y-5">
             <div className="font-display-en text-5xl sm:text-6xl lg:text-7xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4]">
               KIRO STORE
             </div>
@@ -134,7 +136,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* Showcase Mockups */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-12">
             <div
               id="ready-designs"
               className="scroll-mt-24 bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6"
@@ -142,7 +144,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <h2 className="text-lg sm:text-xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] mb-4">
                 تصاميم جاهزة
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pl-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {READY_DESIGN_SLOTS.map((slot) => (
                   <div
                     key={slot.id}
@@ -255,7 +257,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       {p.name}
                     </h3>
                     <span className="text-xl font-black tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
-                      {formatPrice(p.price)}
+                      {pid === 'hoodie' ? '$18' : '$15'}
                     </span>
                   </div>
                   <p className="text-sm sm:text-base text-[#6b6b6b] dark:text-[#9b9b9b] mt-2 leading-relaxed">

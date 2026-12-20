@@ -65,14 +65,15 @@ export interface OrderState {
 export const WA_NUMBER = '963968635504';
 
 export function formatPrice(price: number): string {
-  return `${price} ل.س`;
+  const rounded = Math.round(price * 100) / 100;
+  return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
 }
 
 export const PRODUCTS: Record<ProductId, ProductDef> = {
   hoodie: {
     id: 'hoodie',
     name: 'هودي',
-    price: 2500,
+    price: 18,
     description: 'هودي قطني ثقيل بقصّة عصرية، مريح ودافئ ومناسب لكل الأيام.',
     material: 'قطن ثقيل 100% عالي الجودة',
     care: 'طباعة حرارية ثابتة على الأمام أو الظهر',
@@ -80,7 +81,7 @@ export const PRODUCTS: Record<ProductId, ProductDef> = {
   mug: {
     id: 'mug',
     name: 'كوب',
-    price: 550,
+    price: 15,
     description: 'كوب سيراميك عالي الجودة بطباعة واضحة تتحمل الاستخدام اليومي.',
     material: 'سيراميك فاخر مقاوم للحرارة',
     care: 'طباعة واضحة بألوان مشبعة وثابتة',
