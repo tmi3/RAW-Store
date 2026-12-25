@@ -38,6 +38,7 @@ function createInitialState(): OrderState {
     aiDesc: '',
     aiBusy: false,
     customPrice: null,
+    priceCurrency: 'USD',
     shippingLocationId: null,
     readyDesignNumber: null,
   };
@@ -119,8 +120,9 @@ export default function App() {
       aiDesc: '',
       aiBusy: false,
       customPrice: null,
+      priceCurrency: 'SYP',
       shippingLocationId: null,
-      readyDesignNumber: product === 'hoodie' ? 20 : 30,
+      readyDesignNumber: product === 'hoodie' ? 20 : product === 'mug' ? 30 : 40,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -166,18 +168,7 @@ export default function App() {
                             : slotIndex === 11
                               ? '/assets/aistudio/CD3FE5B5-BC54-4C20-9E59-3E2FE490A0F4_a0c075a9.jpeg'
                               : null;
-    const readyPrice =
-      slotIndex === 1 || slotIndex === 2 || slotIndex === 5 || slotIndex === 6 || slotIndex === 7
-        ? 16
-        : slotIndex === 0 ||
-            slotIndex === 3 ||
-            slotIndex === 4 ||
-            slotIndex === 8 ||
-            slotIndex === 9 ||
-            slotIndex === 10 ||
-            slotIndex === 11
-          ? 17
-          : null;
+    const readyPrice = 2550;
     const readyPlace =
       slotIndex === 4 ||
       slotIndex === 6 ||
@@ -258,6 +249,7 @@ export default function App() {
                                 : `تصميم جاهز #${slotIndex + 1}`,
       aiBusy: false,
       customPrice: readyPrice,
+      priceCurrency: 'SYP',
       shippingLocationId: null,
       readyDesignNumber: slotIndex + 1,
     }));

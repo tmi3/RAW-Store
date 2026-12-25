@@ -12,7 +12,7 @@ import {
   getDefaultPosition,
   getRealPhotoUrl,
 } from '../types/store';
-import { SHIPPING_LOCATIONS, formatShippingFee } from '../data/shippingLocations';
+import { SHIPPING_LOCATIONS, formatShippingFee, getShippingFeeSyp } from '../data/shippingLocations';
 
 export function svgToDataUri(svg: string): string {
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -40,6 +40,19 @@ export function mockSvg(
 <path d="M262 140q78-6 74 62t-76 66" fill="none" stroke="${colorHex}" stroke-width="24"/><path d="M262 140q78-6 74 62t-76 66" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5" transform="translate(-4 -5)"/>
 <path d="M65 80v228q105 42 210 0V80z" fill="${colorHex}"/><path d="M65 80v228q105 42 210 0V80z" fill="url(#cy)"/>
 <ellipse cx="170" cy="80" rx="105" ry="22" fill="${colorHex}"/><ellipse cx="170" cy="80" rx="105" ry="22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><ellipse cx="170" cy="82" rx="94" ry="17" fill="#2b2b2b"/><ellipse cx="170" cy="88" rx="94" ry="14" fill="#000" opacity=".35"/>${im}</svg>`;
+  }
+
+  if (product === 'scarf') {
+    const im = designSvg
+      ? `<image href="${du}" x="108" y="96" width="184" height="184" filter="url(#fw)" opacity=".96"/>`
+      : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520"><defs>
+<linearGradient id="sc" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<filter id="fw"><feTurbulence baseFrequency=".02" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs>
+<rect width="400" height="520" fill="#e9e9e9"/>
+<rect x="64" y="24" width="272" height="398" rx="4" fill="${colorHex}"/>
+<rect x="64" y="24" width="272" height="398" rx="4" fill="url(#sc)"/>
+<g stroke="${colorHex}" stroke-width="5" stroke-linecap="round">${Array.from({ length: 22 }, (_, i) => `<line x1="${72 + i * 12}" y1="420" x2="${68 + i * 12}" y2="${478 + (i % 3) * 8}"/>`).join('')}</g>${im}</svg>`;
   }
 
   const isFront = place !== 'back';
@@ -286,8 +299,14 @@ export function formatOrderText(state: OrderState): string {
   const shippingLoc = state.shippingLocationId
     ? SHIPPING_LOCATIONS.find((l) => l.id === state.shippingLocationId)
     : undefined;
+  const currency = state.priceCurrency || 'USD';
   const basePrice = state.customPrice ?? pr.price;
-  const totalPrice = basePrice + (shippingLoc ? shippingLoc.fee : 0);
+  const shippingFee = shippingLoc
+    ? currency === 'SYP'
+      ? getShippingFeeSyp(shippingLoc.fee)
+      : shippingLoc.fee
+    : 0;
+  const totalPrice = basePrice + shippingFee;
 
   return [
     '🖤 طلب جديد من KIRO STORE',
@@ -302,15 +321,15 @@ export function formatOrderText(state: OrderState): string {
     ...(isHoodie && state.heightCm && state.weightKg
       ? [`الطول: ${state.heightCm} سم`, `الوزن: ${state.weightKg} كغ`]
       : []),
-    `سعر ${pr.name}: ${formatPrice(basePrice)}`,
+    `سعر ${pr.name}: ${formatPrice(basePrice, currency)}`,
     ...(shippingLoc
       ? [
           `منطقة الشحن: ${shippingLoc.town} (${shippingLoc.city})`,
-          `أجرة الشحن: ${formatShippingFee(shippingLoc.fee)}`,
+          `أجرة الشحن: ${formatShippingFee(shippingLoc.fee, currency)}`,
         ]
       : []),
     ...(state.address.trim() ? [`العنوان: ${state.address.trim()}`] : []),
     `الهاتف: ${state.phone}`,
-    `السعر الإجمالي: ${formatPrice(totalPrice)}`,
+    `السعر الإجمالي: ${formatPrice(totalPrice, currency)}`,
   ].join('\n');
 }

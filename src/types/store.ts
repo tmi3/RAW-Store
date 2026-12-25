@@ -1,4 +1,4 @@
-export type ProductId = 'hoodie' | 'mug';
+export type ProductId = 'hoodie' | 'mug' | 'scarf';
 
 export type Step =
   | 'home'
@@ -19,6 +19,7 @@ export interface ProductDef {
   id: ProductId;
   name: string;
   price: number;
+  currency: 'USD' | 'SYP';
   description: string;
   material: string;
   care: string;
@@ -58,13 +59,17 @@ export interface OrderState {
   aiDesc: string;
   aiBusy: boolean;
   customPrice?: number | null;
+  priceCurrency?: 'USD' | 'SYP';
   shippingLocationId?: number | null;
   readyDesignNumber?: number | null;
 }
 
 export const WA_NUMBER = '963968635504';
 
-export function formatPrice(price: number): string {
+export function formatPrice(price: number, currency: 'USD' | 'SYP' = 'USD'): string {
+  if (currency === 'SYP') {
+    return `${Math.round(price)} ل.س`;
+  }
   const rounded = Math.round(price * 100) / 100;
   return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
 }
@@ -73,7 +78,8 @@ export const PRODUCTS: Record<ProductId, ProductDef> = {
   hoodie: {
     id: 'hoodie',
     name: 'هودي',
-    price: 18,
+    price: 2600,
+    currency: 'SYP',
     description: 'هودي قطني ثقيل بقصّة عصرية، مريح ودافئ ومناسب لكل الأيام.',
     material: 'قطن ثقيل 100% عالي الجودة',
     care: 'طباعة حرارية ثابتة على الأمام أو الظهر',
@@ -81,10 +87,20 @@ export const PRODUCTS: Record<ProductId, ProductDef> = {
   mug: {
     id: 'mug',
     name: 'كوب',
-    price: 15,
+    price: 1000,
+    currency: 'SYP',
     description: 'كوب سيراميك عالي الجودة بطباعة واضحة تتحمل الاستخدام اليومي.',
     material: 'سيراميك فاخر مقاوم للحرارة',
     care: 'طباعة واضحة بألوان مشبعة وثابتة',
+  },
+  scarf: {
+    id: 'scarf',
+    name: 'سكارف احمر',
+    price: 1500,
+    currency: 'SYP',
+    description: 'طباعة على سكارف احمر ناعم ودافئ بجودة عالية، ألوان ثابتة وتفاصيل واضحة تناسب إطلالتك اليومية أو كهدية مميزة.',
+    material: 'قماش ناعم ودافئ مع شراشيب أنيقة',
+    care: 'طباعة حرارية واضحة وثابتة لا تتلاشى',
   },
 };
 
@@ -98,6 +114,9 @@ export const COLORS: Record<ProductId, Record<string, string>> = {
     أسود: '#111111',
     رمادي: '#9a9a9a',
   },
+  scarf: {
+    أحمر: '#b31217',
+  },
 };
 
 export const REAL_PHOTOS: Record<string, string> = {
@@ -108,6 +127,7 @@ export const REAL_PHOTOS: Record<string, string> = {
   'mug-white': '/products/mug-white.jpg',
   'mug-black': '/products/mug-black.jpg',
   'mug-gray': '/products/mug-gray.jpg',
+  'scarf-red': '/assets/aistudio/image_8721fc48.png',
 };
 
 export const PHOTO_POS: Record<Placement, DesignPosition> = {
@@ -119,6 +139,7 @@ const COLOR_KEY_MAP: Record<string, string> = {
   أسود: 'black',
   أبيض: 'white',
   رمادي: 'gray',
+  أحمر: 'red',
 };
 
 export function getDefaultColor(product: ProductId): string {
@@ -130,10 +151,14 @@ export function getPhotoKey(
   colorName: string | null,
   place: Placement,
 ): string {
-  const c = COLOR_KEY_MAP[colorName || getDefaultColor(product)] || 'black';
-  return product === 'hoodie'
-    ? `hoodie-${c}-${place === 'back' ? 'back' : 'front'}`
-    : `mug-${c}`;
+  const c = COLOR_KEY_MAP[colorName || getDefaultColor(product)] || (product === 'scarf' ? 'red' : 'black');
+  if (product === 'hoodie') {
+    return `hoodie-${c}-${place === 'back' ? 'back' : 'front'}`;
+  }
+  if (product === 'scarf') {
+    return `scarf-${c}`;
+  }
+  return `mug-${c}`;
 }
 
 export function getRealPhotoUrl(
@@ -151,6 +176,9 @@ export function getDefaultPosition(
   hasCustomPhoto = false,
 ): DesignPosition {
   const hasRealPhoto = !hasCustomPhoto && Boolean(getRealPhotoUrl(product, colorName, place));
+  if (product === 'scarf') {
+    return { x: 0.5, y: 0.42, w: 0.58 };
+  }
   if (product === 'mug' && hasRealPhoto) {
     return { x: 0.44, y: 0.5, w: 0.3 };
   }

@@ -17,12 +17,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [fallbacks, setFallbacks] = useState<Record<ProductId, boolean>>({
     hoodie: false,
     mug: false,
+    scarf: false,
   });
 
   const svgFallbacks = useMemo(
     () => ({
       hoodie: svgToDataUri(mockSvg('hoodie', '#111111', null, 'front')),
       mug: svgToDataUri(mockSvg('mug', '#ffffff', null, 'front')),
+      scarf: svgToDataUri(mockSvg('scarf', '#b31217', null, 'front')),
     }),
     [],
   );
@@ -34,10 +36,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     mug: fallbacks.mug
       ? svgFallbacks.mug
       : getProductPreviewSrc('mug', 'أبيض', 'front'),
+    scarf: fallbacks.scarf
+      ? svgFallbacks.scarf
+      : getProductPreviewSrc('scarf', 'أحمر', 'front'),
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-4 space-y-6">
+    <div className="max-w-5xl mx-auto py-4 space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
@@ -57,8 +62,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {(['hoodie', 'mug'] as ProductId[]).map((key) => {
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {(['hoodie', 'mug', 'scarf'] as ProductId[]).map((key) => {
           const p = PRODUCTS[key];
           const src = previews[key];
           return (
@@ -90,7 +95,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     {p.name}
                   </h3>
                   <span className="text-xl font-black tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
-                    {formatPrice(p.price)}
+                    {formatPrice(p.price, p.currency)}
                   </span>
                 </div>
                 <p className="text-sm sm:text-base text-[#6b6b6b] dark:text-[#9b9b9b] mt-2 leading-relaxed">

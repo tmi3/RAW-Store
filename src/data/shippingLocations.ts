@@ -23,7 +23,10 @@ export function getShippingFeeSyp(usdFee: number): number {
   return Math.round(usdFee * USD_TO_SYP_RATE);
 }
 
-export function formatShippingFee(fee: number): string {
+export function formatShippingFee(fee: number, currency: 'USD' | 'SYP' = 'USD'): string {
+  if (currency === 'SYP') {
+    return `${getShippingFeeSyp(fee)} ل.س`;
+  }
   const rounded = Math.round(fee * 100) / 100;
   return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
 }

@@ -45,12 +45,7 @@ const READY_DESIGN_SLOTS: Array<{
                           : idx === 11
                             ? '/assets/aistudio/CD3FE5B5-BC54-4C20-9E59-3E2FE490A0F4_a0c075a9.jpeg'
                             : undefined,
-  price:
-    idx === 0 || idx === 3 || idx === 4 || idx === 8 || idx === 9 || idx === 10 || idx === 11
-      ? '$17'
-      : idx === 1 || idx === 2 || idx === 5 || idx === 6 || idx === 7
-        ? '$16'
-        : undefined,
+  price: '2550 ل.س',
   description:
     idx === 0
       ? 'هودي ابيض لعيد التحرير'
@@ -87,6 +82,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const [hoodieFallback, setHoodieFallback] = useState(false);
   const [mugFallback, setMugFallback] = useState(false);
+  const [scarfFallback, setScarfFallback] = useState(false);
 
   const hoodieSvgFallback = useMemo(
     () => svgToDataUri(mockSvg('hoodie', '#111111', null, 'front')),
@@ -96,6 +92,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
     () => svgToDataUri(mockSvg('mug', '#ffffff', null, 'front')),
     [],
   );
+  const scarfSvgFallback = useMemo(
+    () => svgToDataUri(mockSvg('scarf', '#b31217', null, 'front')),
+    [],
+  );
 
   const hoodiePreview = hoodieFallback
     ? hoodieSvgFallback
@@ -103,6 +103,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const mugPreview = mugFallback
     ? mugSvgFallback
     : '/assets/aistudio/image_fe491545.png';
+  const scarfPreview = scarfFallback
+    ? scarfSvgFallback
+    : '/assets/aistudio/image_8721fc48.png';
 
   return (
     <div className="space-y-16 sm:space-y-24 pb-12">
@@ -217,10 +220,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {(['hoodie', 'mug'] as ProductId[]).map((pid) => {
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          {(['hoodie', 'mug', 'scarf'] as ProductId[]).map((pid) => {
             const p = PRODUCTS[pid];
-            const imgSrc = pid === 'hoodie' ? hoodiePreview : mugPreview;
+            const imgSrc =
+              pid === 'hoodie' ? hoodiePreview : pid === 'mug' ? mugPreview : scarfPreview;
             return (
               <div
                 key={pid}
@@ -233,14 +237,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     className="group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
                   >
                     <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
-                      {pid === 'hoodie' ? 20 : 30}
+                      {pid === 'hoodie' ? 20 : pid === 'mug' ? 30 : 40}
                     </span>
                     <img
                       src={imgSrc}
                       alt={`معاينة ${p.name}`}
                       referrerPolicy="no-referrer"
                       onError={() =>
-                        pid === 'hoodie' ? setHoodieFallback(true) : setMugFallback(true)
+                        pid === 'hoodie'
+                          ? setHoodieFallback(true)
+                          : pid === 'mug'
+                            ? setMugFallback(true)
+                            : setScarfFallback(true)
                       }
                       className={`h-full w-full ${
                         pid === 'mug' ? 'object-cover object-[50%_70%]' : 'object-contain'
@@ -257,7 +265,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       {p.name}
                     </h3>
                     <span className="text-xl font-black tabular-nums text-[#0b0b0b] dark:text-[#f4f4f4]">
-                      {pid === 'hoodie' ? '$18' : '$15'}
+                      {pid === 'hoodie' ? '2600 ل.س' : pid === 'mug' ? '1000 ل.س' : '1500 ل.س'}
                     </span>
                   </div>
                   <p className="text-sm sm:text-base text-[#6b6b6b] dark:text-[#9b9b9b] mt-2 leading-relaxed">
