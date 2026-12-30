@@ -292,9 +292,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onZoom(imgSrc)}
-                    className="kiro-shimmer group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
+                    className="kiro-shimmer group relative w-48 h-48 mx-auto rounded-xl bg-white overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
                   >
-                    <span className="kiro-float pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
+                    <span className="kiro-float pointer-events-none absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
                       {pid === 'hoodie' ? 20 : pid === 'mug' ? 30 : 40}
                     </span>
                     <img
@@ -309,7 +309,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                             : setScarfFallback(true)
                       }
                       className={`h-full w-full ${
-                        pid === 'mug' ? 'object-cover object-[50%_70%]' : 'object-contain'
+                        pid === 'mug'
+                          ? 'object-cover object-[50%_75%]'
+                          : 'object-contain p-1'
                       } transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-108 group-hover:brightness-105`}
                     />
                     <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
