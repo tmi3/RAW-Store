@@ -103,8 +103,8 @@ function buildSystemInstruction(
     `فرّق بوضوح بين معلومة مؤكدة من المتجر (من القائمة) وبين معلومة عامة عن هذا النوع من المنتجات. ` +
     `لا تخترع تفاصيل خاصة بالمتجر غير مذكورة (مثل مدة التوصيل أو رسوم الشحن أو الخامة الدقيقة أو نوع الطباعة عندهم)، بل قل إن المتجر يؤكدها عبر واتساب. ` +
     `الطلب يُرسل عبر واتساب بعد اعتماد التصميم، والزبون يرفع صورة تصميمه بنفسه أو تصممه له أنت. ` +
-    `${scopeRule}` +
-    `${storeInfo}` +
+    `${scopeRule} ` +
+    `${storeInfo} ` +
     `ميّز بين نوعين: (1) سؤال أو دردشة: أجب بإيجاز بدون رسم. (2) طلب تصميم أو تعديل: اكتب جملة حماسية قصيرة ثم ارسم. إن كان الطلب ناقصاً جداً اسأل سؤالاً واحداً بدون رسم. ` +
     `التزم بما يطلبه الزبون حرفياً (الألوان والأشكال والنصوص)، وإن ترك لك حرية فكن مبدعاً. ` +
     `عند الرسم اكتب قبل الـSVG ${placementAndColorRule}. ` +
@@ -115,6 +115,99 @@ function buildSystemInstruction(
     `عند التعديل عدّل على التصميم الحالي وأعد رسمه كاملاً.` +
     existingSvgBlock
   );
+}
+
+function normalizeHistory(history: IncomingMsg[], currentMessage: string) {
+  const merged: IncomingMsg[] = [];
+  for (const item of history) {
+    const trimmed = item.t.trim();
+    if (!trimmed) continue;
+    const prev = merged[merged.length - 1];
+    if (prev && prev.r === item.r) {
+      prev.t = `${prev.t}\n${trimmed}`.slice(-1500);
+    } else {
+      merged.push({ r: item.r, t: trimmed });
+    }
+  }
+  while (merged.length > 0 && merged[0].r === 'a') {
+    merged.shift();
+  }
+  const prev = merged[merged.length - 1];
+  if (prev && prev.r === 'u') {
+    prev.t = `${prev.t}\n${currentMessage}`.slice(-1500);
+  } else {
+    merged.push({ r: 'u', t: currentMessage });
+  }
+  return merged.map((msg) => ({
+    type: msg.r === 'u' ? ('user_input' as const) : ('model_output' as const),
+    content: [{ type: 'text' as const, text: msg.t }],
+  }));
+}
+
+function getAiErrorStatusAndMessage(err: unknown): { status: number; message: string } {
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  const statusProp =
+    err && typeof err === 'object' && 'status' in err && typeof err.status === 'number'
+      ? err.status
+      : undefined;
+
+  if (
+    statusProp === 403 ||
+    /PERMISSION_DENIED|API_KEY_INVALID|API key not valid/i.test(raw) ||
+    (statusProp === 400 && /key/i.test(raw))
+  ) {
+    return {
+      status: 503,
+      message:
+        'مفتاح Gemini API غير صالح أو غير مصرح له. يرجى التحقق منه في Settings > Secrets.',
+    };
+  }
+  if (statusProp === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(raw)) {
+    return {
+      status: 429,
+      message:
+        'تم تجاوز حد الاستخدام الحالي لخدمة الذكاء الاصطناعي. يرجى المحاولة بعد قليل أو ترقية المفتاح في Settings > Secrets.',
+    };
+  }
+  if (statusProp === 404 || /NOT_FOUND/i.test(raw)) {
+    return {
+      status: 502,
+      message: 'النموذج المطلوب غير متوفر حالياً. يرجى المحاولة مرة أخرى لاحقاً.',
+    };
+  }
+  return {
+    status: 502,
+    message: 'صار خطأ وما قدرت أجاوب هلق، جرّب مرة ثانية.',
+  };
+}
+
+function isRetryableError(err: unknown): boolean {
+  const statusProp =
+    err && typeof err === 'object' && 'status' in err && typeof err.status === 'number'
+      ? err.status
+      : undefined;
+  if (statusProp && statusProp >= 400 && statusProp < 500 && statusProp !== 429) {
+    return false;
+  }
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  return !/API_KEY_INVALID|PERMISSION_DENIED|NOT_FOUND/i.test(raw);
+}
+
+async function createAiInteraction(
+  ai: GoogleGenAI,
+  params: Parameters<GoogleGenAI['interactions']['create']>[0] & { stream?: false },
+) {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await ai.interactions.create({ ...params, stream: false });
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 2 || !isRetryableError(err)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 400 * 2 ** attempt));
+    }
+  }
+  throw lastErr;
 }
 
 function sendJson(res: VercelResponse, statusCode: number, payload: unknown): void {
@@ -191,11 +284,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
       sendJson(res, 503, {
         error:
-          'خدمة الذكاء الاصطناعي غير مفعّلة حالياً (مفتاح الخدمة غير مضبوط). يمكنك رفع صورة تصميمك مباشرة.',
+          'خدمة الذكاء الاصطناعي غير مفعّلة حالياً لأن مفتاح GEMINI_API_KEY غير مضبوط في Settings > Secrets. يمكنك رفع صورة تصميمك مباشرة.',
       });
       return;
     }
@@ -235,28 +328,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         t: item.t.slice(0, 1500),
       }));
 
-    const contents = [
-      ...history.map((msg) => ({
-        role: msg.r === 'u' ? 'user' : 'model',
-        parts: [{ text: msg.t }],
-      })),
-      { role: 'user', parts: [{ text: message }] },
-    ];
-
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
     });
 
-    const response = await ai.models.generateContent({
+    const interaction = await createAiInteraction(ai, {
       model: 'gemini-4-hydrogen',
-      contents,
-      config: {
-        systemInstruction: buildSystemInstruction(product, aiUsed, currentDesign),
-      },
+      input: normalizeHistory(history, message),
+      system_instruction: buildSystemInstruction(product, aiUsed, currentDesign),
+      store: false,
     });
 
-    const rawText = (response.text || '').trim();
+    const rawText = (interaction.output_text ?? '').trim();
     const svgMatch = rawText.match(/<svg[\s\S]*?<\/svg>/i);
     const svg = svgMatch ? sanitizeSvg(svgMatch[0]) : null;
     const placeMatch = rawText.match(/<place>\s*(front|back)\s*<\/place>/i);
@@ -270,6 +354,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       .replace(/<(place|color)>[^<]*<\/\1>/gi, '')
       .trim();
 
+    if (!reply && !svg) {
+      sendJson(res, 502, {
+        error: 'لم يتم استلام رد من الذكاء الاصطناعي، جرّب مرة ثانية.',
+      });
+      return;
+    }
+
     sendJson(res, 200, {
       reply: reply || 'تفضل التصميم 🖤',
       svg,
@@ -278,8 +369,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     });
   } catch (err) {
     console.error('AI design route error:', err);
-    sendJson(res, 502, {
-      error: 'صار خطأ وما قدرت أجاوب هلق، جرّب مرة ثانية.',
-    });
+    const { status, message } = getAiErrorStatusAndMessage(err);
+    sendJson(res, status, { error: message });
   }
 }

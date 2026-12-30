@@ -186,9 +186,14 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
   const previewSrc = state.compositeUrl || (state.designSvg ? fallbackMockSrc : basePreviewSrc);
 
+  const isCustomDesign = Boolean(state.isCustomDesign);
   const stepsOrder: Step[] = isHoodie
-    ? ['upload', 'size', 'color', 'info', 'sum']
-    : ['upload', 'color', 'info', 'sum'];
+    ? isCustomDesign
+      ? ['upload', 'size', 'color', 'info', 'sum']
+      : ['size', 'color', 'info', 'sum']
+    : isCustomDesign
+      ? ['upload', 'color', 'info', 'sum']
+      : ['color', 'info', 'sum'];
 
   const stepLabels: Record<string, string> = {
     upload: 'التصميم',
@@ -262,7 +267,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     const q = (overridePrompt !== undefined ? overridePrompt : aiPrompt).trim();
     if (!q || state.aiBusy) return;
 
-    const historyBefore = state.msgs.slice(-12);
+    const historyBefore = state.msgs
+      .filter((m) => !m.isError)
+      .slice(-12)
+      .map(({ r, t }) => ({ r, t }));
     setAiPrompt('');
     setState((prev) => ({
       ...prev,
@@ -339,7 +347,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
       setState((prev) => ({
         ...prev,
         aiBusy: false,
-        msgs: [...prev.msgs, { r: 'a', t: errMsg }],
+        msgs: [...prev.msgs, { r: 'a', t: errMsg, isError: true }],
       }));
     }
   };
@@ -433,8 +441,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
   const handleBackStep = () => {
     if (state.step === 'upload') onGo('products');
-    else if (state.step === 'size') onGo('upload');
-    else if (state.step === 'color') onGo(isHoodie ? 'size' : 'upload');
+    else if (state.step === 'size') onGo(isCustomDesign ? 'upload' : 'home');
+    else if (state.step === 'color') onGo(isHoodie ? 'size' : isCustomDesign ? 'upload' : 'home');
     else if (state.step === 'info') onGo('color');
     else if (state.step === 'sum') onGo('info');
     else if (state.step === 'wait') onGo('sum');
@@ -735,9 +743,11 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                       <div
                         key={i}
                         className={`text-sm ${
-                          msg.r === 'u'
-                            ? 'text-[#6b6b6b] dark:text-[#9b9b9b]'
-                            : 'text-[#0b0b0b] dark:text-[#f4f4f4]'
+                          msg.isError
+                            ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-2.5 py-2'
+                            : msg.r === 'u'
+                              ? 'text-[#6b6b6b] dark:text-[#9b9b9b]'
+                              : 'text-[#0b0b0b] dark:text-[#f4f4f4]'
                         }`}
                       >
                         {msg.r === 'u' ? (

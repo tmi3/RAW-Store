@@ -34,6 +34,7 @@ export interface DesignPosition {
 export interface ChatMessage {
   r: 'u' | 'a';
   t: string;
+  isError?: boolean;
 }
 
 export interface OrderState {
@@ -62,6 +63,7 @@ export interface OrderState {
   priceCurrency?: 'USD' | 'SYP';
   shippingLocationId?: number | null;
   readyDesignNumber?: number | null;
+  isCustomDesign?: boolean;
 }
 
 export const WA_NUMBER = '963968635504';

@@ -41,6 +41,7 @@ function createInitialState(): OrderState {
     priceCurrency: 'USD',
     shippingLocationId: null,
     readyDesignNumber: null,
+    isCustomDesign: false,
   };
 }
 
@@ -123,6 +124,7 @@ export default function App() {
       priceCurrency: 'SYP',
       shippingLocationId: null,
       readyDesignNumber: product === 'hoodie' ? 20 : product === 'mug' ? 30 : 40,
+      isCustomDesign: true,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -252,6 +254,7 @@ export default function App() {
       priceCurrency: 'SYP',
       shippingLocationId: null,
       readyDesignNumber: slotIndex + 1,
+      isCustomDesign: false,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
