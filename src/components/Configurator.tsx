@@ -9,6 +9,7 @@ import {
   Upload,
   ZoomIn,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   COLORS,
   OrderState,
@@ -98,6 +99,22 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   const [baseImgFailed, setBaseImgFailed] = useState(false);
   const [shippingCityFilter, setShippingCityFilter] = useState('');
   const [shippingQuery, setShippingQuery] = useState('');
+  const [aiWaitStage, setAiWaitStage] = useState<0 | 1 | 2>(0);
+  const [aiLastWasDesign, setAiLastWasDesign] = useState(false);
+
+  useEffect(() => {
+    if (!state.aiBusy) {
+      setAiWaitStage(0);
+      return;
+    }
+    setAiWaitStage(0);
+    const t1 = window.setTimeout(() => setAiWaitStage(1), 2500);
+    const t2 = window.setTimeout(() => setAiWaitStage(2), 6500);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [state.aiBusy]);
 
   const selectedShippingLocation = useMemo(
     () => SHIPPING_LOCATIONS.find((l) => l.id === state.shippingLocationId) || null,
@@ -271,6 +288,11 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
       .filter((m) => !m.isError)
       .slice(-12)
       .map(({ r, t }) => ({ r, t }));
+    const looksLikeDesign =
+      /صمم|ارسم|تصميم|عدل|تعديل|غيّر|غير|أضف|اضف|اكتب|شعار|لوجو|رسمة|design|draw|logo|svg|edit|make|create/i.test(
+        q,
+      );
+    setAiLastWasDesign(looksLikeDesign);
     setAiPrompt('');
     setState((prev) => ({
       ...prev,
@@ -460,7 +482,12 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   // Terminal states: wait & done
   if (state.step === 'wait') {
     return (
-      <div className="max-w-xl mx-auto py-8 space-y-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="max-w-xl mx-auto py-8 space-y-6"
+      >
         <h2 className="text-2xl sm:text-3xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
           خطوة أخيرة
         </h2>
@@ -472,45 +499,62 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             </strong>
           </p>
           <div className="space-y-3">
-            <button
+            <motion.button
               type="button"
               onClick={() => onGo('done')}
-              className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
+              whileHover={{ y: -2, scale: 1.01 }}
+              whileTap={{ scale: 0.96 }}
+              className="w-full py-4 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-shadow duration-200 cursor-pointer"
             >
               أرسلت الرسالة في واتساب
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
               onClick={() => onGo('sum')}
-              className="w-full py-3.5 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.32)] transition-all duration-200 cursor-pointer"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              className="w-full py-3.5 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.32)] transition-all duration-200 cursor-pointer"
             >
               رجوع للملخص
-            </button>
+            </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   if (state.step === 'done') {
     return (
-      <div className="max-w-xl mx-auto py-8">
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+        className="max-w-xl mx-auto py-8"
+      >
         <div className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-6 sm:p-10 text-center space-y-5">
-          <button
+          <motion.button
             type="button"
             onClick={() => onZoom(previewSrc)}
-            className="group relative w-full max-w-[280px] mx-auto block rounded-xl overflow-hidden bg-[#e9e9e9] cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
+            initial={{ scale: 0.88, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
+            className="kiro-shimmer kiro-float group relative w-full max-w-[280px] mx-auto block rounded-xl overflow-hidden bg-[#e9e9e9] cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
           >
             <img
               src={previewSrc}
               alt="التصميم المؤكد"
               referrerPolicy="no-referrer"
-              className="w-full h-auto object-contain transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
+              className="w-full h-auto object-contain transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
             />
             <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
-          </button>
+          </motion.button>
 
-          <div className="space-y-2">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.18 }}
+            className="space-y-2"
+          >
             <h2 className="text-3xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
               أهلاً فيك ❤️
             </h2>
@@ -520,7 +564,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             <p className="text-sm sm:text-base text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
               شكراً لثقتك فينا واختيارك إلنا! رح نبدأ بتجهيز طلبك بأعلى جودة واهتمام بالتفاصيل، ورح نتواصل معك عند تجهيز الأوردر وتأكيد الشحن.
             </p>
-          </div>
+          </motion.div>
 
           <div className="pt-2 border-t border-[#dcdcdc] dark:border-[#2c2c2c]">
             <div className="font-display-en text-xl font-bold tracking-[0.2em] text-[#0b0b0b] dark:text-[#f4f4f4]">
@@ -531,15 +575,17 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             </div>
           </div>
 
-          <button
+          <motion.button
             type="button"
             onClick={onResetAll}
-            className="w-full py-4 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.32)] transition-all duration-200 cursor-pointer"
+            whileHover={{ y: -2, scale: 1.01 }}
+            whileTap={{ scale: 0.96 }}
+            className="w-full py-4 px-6 rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] text-base font-bold text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.42)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.32)] transition-all duration-200 cursor-pointer"
           >
             تصميم جديد
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -559,13 +605,22 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             <span>رجوع</span>
           </button>
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
-              {state.step === 'upload' && `صمّم ${product.name}`}
-              {state.step === 'size' && 'اختيار المقاس'}
-              {state.step === 'color' && 'شو اللون اللي بتحبه؟'}
-              {state.step === 'info' && 'معلومات الاستلام'}
-              {state.step === 'sum' && '🖤 طلبك جاهز!'}
-            </h2>
+            <AnimatePresence mode="wait">
+              <motion.h2
+                key={state.step}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="text-xl sm:text-2xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]"
+              >
+                {state.step === 'upload' && `صمّم ${product.name}`}
+                {state.step === 'size' && 'اختيار المقاس'}
+                {state.step === 'color' && 'شو اللون اللي بتحبه؟'}
+                {state.step === 'info' && 'معلومات الاستلام'}
+                {state.step === 'sum' && '🖤 طلبك جاهز!'}
+              </motion.h2>
+            </AnimatePresence>
           </div>
         </div>
 
@@ -576,22 +631,25 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             const isDone = idx < currentIdx;
             const canJump = idx < currentIdx;
             return (
-              <button
+              <motion.button
                 key={st}
                 type="button"
                 disabled={!canJump}
                 onClick={() => canJump && onGo(st)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 ${
+                whileHover={canJump ? { y: -1, scale: 1.03 } : undefined}
+                whileTap={canJump ? { scale: 0.94 } : undefined}
+                transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-200 ${
                   isCurrent
                     ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] shadow-[0_0_14px_rgba(245,185,75,0.35)] dark:shadow-[0_0_14px_rgba(255,244,214,0.28)]'
                     : isDone
-                      ? 'bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] cursor-pointer hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(245,185,75,0.4)] dark:hover:shadow-[0_0_18px_rgba(255,244,214,0.28)]'
+                      ? 'bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] cursor-pointer hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:shadow-[0_0_16px_rgba(245,185,75,0.4)] dark:hover:shadow-[0_0_18px_rgba(255,244,214,0.28)]'
                       : 'text-[#6b6b6b] dark:text-[#9b9b9b] opacity-60 cursor-default'
                 }`}
               >
                 <span className="tabular-nums ml-1">{idx + 1}.</span>
                 {stepLabels[st]}
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -615,15 +673,22 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             <button
               type="button"
               onClick={() => onZoom(previewSrc)}
-              className="group relative w-full rounded-xl overflow-hidden bg-[#e9e9e9] block cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
+              className="kiro-shimmer group relative w-full rounded-xl overflow-hidden bg-[#e9e9e9] block cursor-zoom-in transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
             >
-              <img
-                src={previewSrc}
-                alt="معاينة المنتج المباشرة"
-                referrerPolicy="no-referrer"
-                onError={() => setBaseImgFailed(true)}
-                className="w-full h-auto max-h-[440px] object-contain mx-auto transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-hover:brightness-105"
-              />
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={previewSrc}
+                  src={previewSrc}
+                  alt="معاينة المنتج المباشرة"
+                  referrerPolicy="no-referrer"
+                  onError={() => setBaseImgFailed(true)}
+                  initial={{ opacity: 0.35, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.2 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full h-auto max-h-[440px] object-contain mx-auto transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-hover:brightness-105"
+                />
+              </AnimatePresence>
               <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -667,8 +732,17 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
 
         {/* Right/Controls Column */}
         <div className="lg:col-span-7 space-y-4">
-          {/* STEP: UPLOAD */}
-          {state.step === 'upload' && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={state.step}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-4"
+            >
+              {/* STEP: UPLOAD */}
+              {state.step === 'upload' && (
             <>
               <div
                 onDragOver={(e) => {
@@ -740,8 +814,11 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                 {state.msgs.length > 0 && (
                   <div className="space-y-2.5 max-h-60 overflow-y-auto rounded-xl bg-[#f6f6f6] dark:bg-[#0a0a0a] p-3.5 border border-[#dcdcdc] dark:border-[#2c2c2c]">
                     {state.msgs.slice(-4).map((msg, i) => (
-                      <div
-                        key={i}
+                      <motion.div
+                        key={`${i}-${msg.r}-${msg.t.slice(0, 12)}`}
+                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                         className={`text-sm ${
                           msg.isError
                             ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-2.5 py-2'
@@ -758,8 +835,28 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                         ) : (
                           <FormattedReplyText text={msg.t} />
                         )}
-                      </div>
+                      </motion.div>
                     ))}
+                    {state.aiBusy && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center gap-2 text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b] pt-1"
+                      >
+                        <span className="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                        <span>
+                          {aiWaitStage === 0
+                            ? aiLastWasDesign
+                              ? 'عم أشتغل على التصميم…'
+                              : 'عم أجهزلك الرد…'
+                            : aiWaitStage === 1
+                              ? aiLastWasDesign
+                                ? 'التصميم عم ياخد شوية وقت للتفاصيل، لحظات وبيجهز… ⏳'
+                                : 'الرد عم ياخد شوية وقت، ثواني وبكون معك… ⏳'
+                              : 'لسا عم أشتغل على طلبك — شكراً لصبرك، قرب يجهز… 🖤'}
+                        </span>
+                      </motion.div>
+                    )}
                   </div>
                 )}
 
@@ -804,7 +901,13 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   onClick={() => handleAiSubmit()}
                   className="w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:ring-0"
                 >
-                  {state.aiBusy ? 'عم أفكر… ✨' : 'إرسال'}
+                  {state.aiBusy
+                    ? aiWaitStage === 2
+                      ? 'لحظات وبيجهز… ⏳'
+                      : aiWaitStage === 1
+                        ? 'ثواني وبكون معك… ⏳'
+                        : 'عم أفكر… ✨'
+                    : 'إرسال'}
                 </button>
               </div>
 
@@ -1350,14 +1453,16 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     أرسل معلوماتك هنا 👇
                   </p>
 
-                  <button
+                  <motion.button
                     type="button"
                     onClick={handleShareOrder}
-                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-[#25d366]/45 hover:shadow-[0_0_32px_4px_rgba(37,211,102,0.58)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
+                    whileHover={{ y: -2, scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="w-full py-4 px-5 rounded-xl bg-[#25d366] text-[#0b0b0b] text-base font-black hover:brightness-105 hover:ring-4 hover:ring-[#25d366]/45 hover:shadow-[0_0_32px_4px_rgba(37,211,102,0.58)] transition-shadow duration-200 cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     <Share2 className="w-5 h-5" />
                     <span>إرسال الطلب عبر واتساب</span>
-                  </button>
+                  </motion.button>
 
                   <p className="text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b] leading-relaxed">
                     عند الضغط يتم نسخ ملخص الطلب وفتح محادثة واتساب مع نص الطلب جاهزاً للإرسال.
@@ -1366,6 +1471,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
               </div>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>

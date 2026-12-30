@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Configurator } from './components/Configurator';
 import { HomeView } from './components/HomeView';
 import { Navbar } from './components/Navbar';
@@ -275,122 +276,173 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f6f6f6] text-[#0b0b0b] dark:bg-[#0a0a0a] dark:text-[#f4f4f4]">
-      <Navbar
-        currentStep={state.step}
-        onNavigateHome={() => go('home')}
-        onNavigateProducts={() => go('products')}
-        onStartQuickDesign={(prod = 'hoodie') => selectProduct(prod)}
-        onScrollToSection={scrollToSection}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#f6f6f6] text-[#0b0b0b] dark:bg-[#0a0a0a] dark:text-[#f4f4f4]">
+        <Navbar
+          currentStep={state.step}
+          onNavigateHome={() => go('home')}
+          onNavigateProducts={() => go('products')}
+          onStartQuickDesign={(prod = 'hoodie') => selectProduct(prod)}
+          onScrollToSection={scrollToSection}
+        />
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {state.step === 'home' && (
-          <HomeView
-            onStartProducts={() => go('products')}
-            onSelectProduct={selectProduct}
-            onBuyReadyDesign={buyReadyDesign}
-            onZoom={setZoomSrc}
-          />
-        )}
-
-        {state.step === 'products' && (
-          <ProductsView
-            onSelectProduct={selectProduct}
-            onBackHome={() => go('home')}
-            onZoom={setZoomSrc}
-          />
-        )}
-
-        {state.step !== 'home' && state.step !== 'products' && (
-          <Configurator
-            state={state}
-            setState={setState}
-            onGo={go}
-            onResetAll={resetAll}
-            onToast={showToast}
-            onZoom={setZoomSrc}
-          />
-        )}
-      </main>
-
-      <footer className="border-t border-[#dcdcdc] dark:border-[#2c2c2c] bg-white/60 dark:bg-[#161616]/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b]">
-          <div className="flex items-center gap-3">
-            <span className="font-display-en font-bold tracking-[0.2em] text-[#0b0b0b] dark:text-[#f4f4f4]">
-              KIRO STORE
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-display-en tracking-[0.22em]">YOUR STYLE, OUR DESIGN.</span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="font-semibold">صنع:</span>
-              <a
-                href="https://www.instagram.com/30.m._k?dmpr=amg0Y2JsOGIydWM5"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <AnimatePresence mode="wait">
+            {state.step === 'home' && (
+              <motion.div
+                key="page-home"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-3.5 h-3.5 text-white shrink-0"
-                  aria-hidden="true"
-                >
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <circle cx="12" cy="12" r="4.5" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-                <span dir="ltr" className="font-medium tracking-wide">
-                  30.m._k
-                </span>
-              </a>
-              <a
-                href="https://www.instagram.com/tm.i3?jplx=MXFsdmNzNzEwdXEzeA%3D%3D&utm_source=qr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
+                <HomeView
+                  onStartProducts={() => go('products')}
+                  onSelectProduct={selectProduct}
+                  onBuyReadyDesign={buyReadyDesign}
+                  onZoom={setZoomSrc}
+                />
+              </motion.div>
+            )}
+
+            {state.step === 'products' && (
+              <motion.div
+                key="page-products"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-3.5 h-3.5 text-white shrink-0"
-                  aria-hidden="true"
-                >
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <circle cx="12" cy="12" r="4.5" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-                <span dir="ltr" className="font-medium tracking-wide">
-                  tm.i3
-                </span>
-              </a>
+                <ProductsView
+                  onSelectProduct={selectProduct}
+                  onBackHome={() => go('home')}
+                  onZoom={setZoomSrc}
+                />
+              </motion.div>
+            )}
+
+            {state.step !== 'home' && state.step !== 'products' && (
+              <motion.div
+                key="page-configurator"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Configurator
+                  state={state}
+                  setState={setState}
+                  onGo={go}
+                  onResetAll={resetAll}
+                  onToast={showToast}
+                  onZoom={setZoomSrc}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </main>
+
+        <motion.footer
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="border-t border-[#dcdcdc] dark:border-[#2c2c2c] bg-white/60 dark:bg-[#161616]/60"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b]">
+            <div className="flex items-center gap-3">
+              <span className="font-display-en font-bold tracking-[0.2em] text-[#0b0b0b] dark:text-[#f4f4f4]">
+                KIRO STORE
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-display-en tracking-[0.22em]">YOUR STYLE, OUR DESIGN.</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsDark((d) => !d)}
-              aria-label={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:-translate-y-0.5 active:translate-y-0 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-all duration-200 cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span>{isDark ? 'فاتح' : 'داكن'}</span>
-            </button>
-          </div>
-        </div>
-      </footer>
 
-      <ZoomModal src={zoomSrc} onClose={() => setZoomSrc(null)} />
-      <Toast message={toastMsg} />
-    </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="font-semibold">صنع:</span>
+                <motion.a
+                  href="https://www.instagram.com/30.m._k?dmpr=amg0Y2JsOGIydWM5"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ y: -2, scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-colors duration-200 cursor-pointer"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-3.5 h-3.5 text-white shrink-0"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <circle cx="12" cy="12" r="4.5" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span dir="ltr" className="font-medium tracking-wide">
+                    30.m._k
+                  </span>
+                </motion.a>
+                <motion.a
+                  href="https://www.instagram.com/tm.i3?jplx=MXFsdmNzNzEwdXEzeA%3D%3D&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ y: -2, scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0b0b] text-white dark:bg-[#1c1c1c] border border-[#0b0b0b] dark:border-[#343434] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-colors duration-200 cursor-pointer"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-3.5 h-3.5 text-white shrink-0"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <circle cx="12" cy="12" r="4.5" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span dir="ltr" className="font-medium tracking-wide">
+                    tm.i3
+                  </span>
+                </motion.a>
+              </div>
+              <motion.button
+                type="button"
+                onClick={() => setIsDark((d) => !d)}
+                aria-label={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
+                whileHover={{ y: -2, scale: 1.03 }}
+                whileTap={{ scale: 0.94 }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-colors duration-200 cursor-pointer"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={isDark ? 'sun' : 'moon'}
+                    initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                    exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-flex"
+                  >
+                    {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                  </motion.span>
+                </AnimatePresence>
+                <span>{isDark ? 'فاتح' : 'داكن'}</span>
+              </motion.button>
+            </div>
+          </div>
+        </motion.footer>
+
+        <ZoomModal src={zoomSrc} onClose={() => setZoomSrc(null)} />
+        <Toast message={toastMsg} />
+      </div>
+    </MotionConfig>
   );
 }

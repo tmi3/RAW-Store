@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ZoomIn } from 'lucide-react';
+import { motion } from 'motion/react';
 import { PRODUCTS, ProductId } from '../types/store';
 import { mockSvg, svgToDataUri } from '../utils/mockup';
 
@@ -113,48 +114,88 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="pt-8 sm:pt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div className="lg:col-span-12 text-center lg:text-right space-y-5">
-            <div className="font-display-en text-5xl sm:text-6xl lg:text-7xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4]">
+            <motion.div
+              initial={{ opacity: 0, y: 24, letterSpacing: '0.32em' }}
+              animate={{ opacity: 1, y: 0, letterSpacing: '0.22em' }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display-en text-5xl sm:text-6xl lg:text-7xl font-bold tracking-[0.22em] text-[#0b0b0b] dark:text-[#f4f4f4]"
+            >
               KIRO STORE
-            </div>
-            <p className="font-display-en text-xs sm:text-sm tracking-[0.32em] text-[#6b6b6b] dark:text-[#9b9b9b] uppercase">
+            </motion.div>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display-en text-xs sm:text-sm tracking-[0.32em] text-[#6b6b6b] dark:text-[#9b9b9b] uppercase"
+            >
               YOUR STYLE, OUR DESIGN.
-            </p>
-            <h1 className="text-3xl sm:text-5xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] leading-tight [text-wrap:balance]">
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="text-3xl sm:text-5xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] leading-tight [text-wrap:balance]"
+            >
               مو بس ملابس…
               <span className="block mt-2">أنت بتصمم ستايلك بنفسك.</span>
-            </h1>
-            <p className="text-base sm:text-lg text-[#6b6b6b] dark:text-[#9b9b9b] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="text-base sm:text-lg text-[#6b6b6b] dark:text-[#9b9b9b] max-w-xl mx-auto lg:mx-0 leading-relaxed"
+            >
               ارفع تصميمك الخاص أو صمّمه بمساعدة KIRO AI، شاهد المعاينة الواقعية فوراً على الهودي أو الكوب، حدّد مقاسك ولونك المفضل، وأرسل طلبك بضغطة زر.
-            </p>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-              <button
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+              className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3"
+            >
+              <motion.button
                 type="button"
                 onClick={onStartProducts}
-                className="group w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_32px_4px_rgba(245,185,75,0.55)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.45)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer inline-flex items-center justify-center gap-2"
+                whileHover={{ y: -2, scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+                className="kiro-glow-pulse group w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-lg font-bold hover:opacity-95 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_32px_4px_rgba(245,185,75,0.55)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.45)] transition-shadow duration-200 cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <span>ابدأ تصميمك الآن</span>
-                <ArrowLeft className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-1" />
-              </button>
-            </div>
+                <ArrowLeft className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-1.5" />
+              </motion.button>
+            </motion.div>
           </div>
 
           {/* Showcase Mockups */}
           <div className="lg:col-span-12">
-            <div
+            <motion.div
               id="ready-designs"
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
               className="scroll-mt-24 bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-2.5 sm:p-3"
             >
               <h2 className="text-lg sm:text-xl font-black text-[#0b0b0b] dark:text-[#f4f4f4] mb-2.5 px-1">
                 تصاميم جاهزة
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                {READY_DESIGN_SLOTS.map((slot) => (
-                  <div
+                {READY_DESIGN_SLOTS.map((slot, index) => (
+                  <motion.div
                     key={slot.id}
-                    className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#fafafa] dark:bg-[#121212] p-3 flex flex-col justify-between gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-amber-400/60 dark:hover:border-amber-200/50 hover:shadow-[0_0_24px_2px_rgba(245,185,75,0.32)] dark:hover:shadow-[0_0_26px_2px_rgba(255,244,214,0.24)]"
+                    initial={{ opacity: 0, y: 22, scale: 0.96 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{
+                      duration: 0.42,
+                      delay: (index % 4) * 0.055,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    whileHover={{ y: -5 }}
+                    className="rounded-xl border border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#fafafa] dark:bg-[#121212] p-3 flex flex-col justify-between gap-3 transition-colors duration-200 hover:border-amber-400/60 dark:hover:border-amber-200/50 hover:shadow-[0_0_24px_2px_rgba(245,185,75,0.32)] dark:hover:shadow-[0_0_26px_2px_rgba(255,244,214,0.24)]"
                   >
                     <div>
-                      <div className="group relative aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424] transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_24px_3px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_28px_3px_rgba(255,244,214,0.36)]">
+                      <div className="kiro-shimmer group relative aspect-[10/11] rounded-lg overflow-hidden bg-[#e9e9e9] dark:bg-[#242424] transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_24px_3px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_28px_3px_rgba(255,244,214,0.36)]">
                         <span className="pointer-events-none absolute top-2 right-2 z-10 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
                           {slot.idx + 1}
                         </span>
@@ -165,10 +206,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                               alt={`تصميم جاهز ${slot.idx + 1}`}
                               referrerPolicy="no-referrer"
                               onClick={() => slot.image && onZoom(slot.image)}
-                              className="w-full h-full object-cover cursor-zoom-in transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105"
+                              className="w-full h-full object-cover cursor-zoom-in transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-108 group-hover:brightness-105"
                             />
                             <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
-                            <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-black/65 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-[0_0_10px_rgba(255,255,255,0.25)]">
+                            <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-black/65 text-white opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200 shadow-[0_0_10px_rgba(255,255,255,0.25)]">
                               <ZoomIn className="w-3.5 h-3.5" />
                             </span>
                           </>
@@ -187,29 +228,37 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         )}
                       </div>
                     </div>
-                    <button
+                    <motion.button
                       type="button"
                       disabled={!slot.image}
                       onClick={() => slot.image && onBuyReadyDesign(slot.idx)}
-                      className={`w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      whileHover={slot.image ? { y: -1, scale: 1.02 } : undefined}
+                      whileTap={slot.image ? { scale: 0.94 } : undefined}
+                      className={`w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-shadow duration-200 ${
                         slot.image
-                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-3 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_22px_2px_rgba(245,185,75,0.5)] dark:hover:shadow-[0_0_24px_2px_rgba(255,244,214,0.38)] cursor-pointer'
+                          ? 'bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] hover:opacity-95 hover:ring-3 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_22px_2px_rgba(245,185,75,0.5)] dark:hover:shadow-[0_0_24px_2px_rgba(255,244,214,0.38)] cursor-pointer'
                           : 'bg-[#e5e5e5] text-[#8a8a8a] dark:bg-[#222222] dark:text-[#6b6b6b] cursor-not-allowed'
                       }`}
                     >
                       {slot.image ? 'اشتري الآن' : 'قريباً'}
-                    </button>
-                  </div>
+                    </motion.button>
+                  </motion.div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* Section 2: Featured Products */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#dcdcdc] dark:border-[#2c2c2c] pb-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#dcdcdc] dark:border-[#2c2c2c] pb-4"
+        >
           <div>
             <h2 className="text-2xl sm:text-3xl font-black text-[#0b0b0b] dark:text-[#f4f4f4]">
               نفسك تصمم بنفسك؟
@@ -218,25 +267,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
               اختر القطعة المناسبة وابدأ بتخصيص تصميمك عليها فوراً.
             </p>
           </div>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {(['hoodie', 'mug', 'scarf'] as ProductId[]).map((pid) => {
+          {(['hoodie', 'mug', 'scarf'] as ProductId[]).map((pid, idx) => {
             const p = PRODUCTS[pid];
             const imgSrc =
               pid === 'hoodie' ? hoodiePreview : pid === 'mug' ? mugPreview : scarfPreview;
             return (
-              <div
+              <motion.div
                 key={pid}
-                className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-amber-400/60 dark:hover:border-amber-200/50 hover:shadow-[0_0_28px_2px_rgba(245,185,75,0.34)] dark:hover:shadow-[0_0_32px_2px_rgba(255,244,214,0.25)]"
+                initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{
+                  duration: 0.5,
+                  delay: idx * 0.1,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                whileHover={{ y: -7 }}
+                className="bg-white dark:bg-[#161616] border border-[#dcdcdc] dark:border-[#2c2c2c] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-colors duration-200 hover:border-amber-400/60 dark:hover:border-amber-200/50 hover:shadow-[0_0_28px_2px_rgba(245,185,75,0.34)] dark:hover:shadow-[0_0_32px_2px_rgba(255,244,214,0.25)]"
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => onZoom(imgSrc)}
-                    className="group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
+                    className="kiro-shimmer group relative w-full aspect-[4/3] rounded-xl bg-[#e9e9e9] overflow-hidden flex items-center justify-center cursor-zoom-in mb-5 transition-all duration-200 hover:ring-2 hover:ring-amber-300/60 dark:hover:ring-amber-100/50 hover:shadow-[0_0_30px_4px_rgba(245,185,75,0.48)] dark:hover:shadow-[0_0_34px_4px_rgba(255,244,214,0.38)]"
                   >
-                    <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
+                    <span className="kiro-float pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0b0b0b]/80 text-white border border-white/15 text-xs font-black tabular-nums shadow-sm backdrop-blur-xs">
                       {pid === 'hoodie' ? 20 : pid === 'mug' ? 30 : 40}
                     </span>
                     <img
@@ -252,7 +310,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       }
                       className={`h-full w-full ${
                         pid === 'mug' ? 'object-cover object-[50%_70%]' : 'object-contain'
-                      } transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:brightness-105`}
+                      } transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-108 group-hover:brightness-105`}
                     />
                     <span className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.24),transparent_68%)]" />
                     <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
@@ -278,14 +336,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
                 </div>
 
-                <button
+                <motion.button
                   type="button"
                   onClick={() => onSelectProduct(pid)}
-                  className="mt-6 w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="mt-6 w-full py-3.5 px-6 rounded-xl bg-[#0b0b0b] text-white dark:bg-[#f4f4f4] dark:text-[#0a0a0a] text-base font-bold hover:opacity-95 hover:ring-4 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_28px_3px_rgba(245,185,75,0.52)] dark:hover:shadow-[0_0_32px_3px_rgba(255,244,214,0.42)] transition-shadow duration-200 cursor-pointer"
                 >
                   صمم منتجك
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
             );
           })}
         </div>

@@ -75,6 +75,59 @@ input[type="range"].raw-slider::-moz-range-thumb {
   border-color: #0a0a0a;
 }
 
+@keyframes kiro-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes kiro-glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 185, 75, 0.0);
+  }
+  50% {
+    box-shadow: 0 0 24px 3px rgba(245, 185, 75, 0.34);
+  }
+}
+
+@keyframes kiro-shimmer {
+  0% {
+    transform: translateX(120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+}
+
+.kiro-float {
+  animation: kiro-float 3.2s ease-in-out infinite;
+}
+
+.kiro-glow-pulse {
+  animation: kiro-glow-pulse 2.8s ease-in-out infinite;
+}
+
+.kiro-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(120%) skewX(-18deg);
+}
+
+.kiro-shimmer:hover::after {
+  animation: kiro-shimmer 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

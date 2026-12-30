@@ -60,10 +60,17 @@ function sanitizeSvg(rawSvg: string): string {
     )
     .trim();
 
-  if (/^<svg\b(?![^>]*\bxmlns=)/i.test(cleaned)) {
-    return cleaned.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  let svg = cleaned;
+  if (/^<svg\b(?![^>]*\bxmlns=)/i.test(svg)) {
+    svg = svg.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
   }
-  return cleaned;
+  svg = svg.replace(/^<svg\b([^>]*)>/i, (_match, attrs: string) => {
+    const cleanAttrs = attrs
+      .replace(/\s+width\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+      .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+    return `<svg${cleanAttrs} width="400" height="400">`;
+  });
+  return svg;
 }
 
 function buildSystemInstruction(
@@ -108,10 +115,10 @@ function buildSystemInstruction(
     `ميّز بين نوعين: (1) سؤال أو دردشة: أجب بإيجاز بدون رسم. (2) طلب تصميم أو تعديل: اكتب جملة حماسية قصيرة ثم ارسم. إن كان الطلب ناقصاً جداً اسأل سؤالاً واحداً بدون رسم. ` +
     `التزم بما يطلبه الزبون حرفياً (الألوان والأشكال والنصوص)، وإن ترك لك حرية فكن مبدعاً. ` +
     `عند الرسم اكتب قبل الـSVG ${placementAndColorRule}. ` +
-    `ثم SVG واحد صالح: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"> بخلفية شفافة. ` +
+    `ثم SVG واحد صالح: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"> بخلفية شفافة تماماً (ممنوع رسم <rect> خلفية ملونة تغطي المساحة). ` +
     `تكوين جريء يملأ المساحة، طبقات، linearGradient وradialGradient، توهج وظلال بـ filter (feGaussianBlur)، تفاصيل دقيقة، بأسلوب ستريت وير عالمي. ` +
-    `أي نص يطلبه الزبون اكتبه بالحرف بخط عريض أنيق. استخدم ألواناً تظهر بوضوح على لون ${p.name} المختار. ` +
-    `لا تنسخ شعارات علامات تجارية مسجلة حرفياً بل اصنع تصميماً أصلياً مستوحى. دون سكربتات أو صور خارجية وبطول أقل من 7000 حرف. ` +
+    `أي نص يطلبه الزبون اكتبه بالحرف بخط عريض أنيق. استخدم ألواناً تظهر بوضوح على لون ${p.name} المختار. لا تذكر أبداً ألواناً غير موجودة في قائمة الألوان. ` +
+    `لا تنسخ شعارات علامات تجارية مسجلة حرفياً بل اصنع تصميماً أصلياً مستوحى. دون سكربتات أو صور خارجية وبطول أقل من 4000 حرف. ` +
     `عند التعديل عدّل على التصميم الحالي وأعد رسمه كاملاً.` +
     existingSvgBlock
   );
@@ -193,18 +200,33 @@ function isRetryableError(err: unknown): boolean {
   return !/API_KEY_INVALID|PERMISSION_DENIED|NOT_FOUND/i.test(raw);
 }
 
+let cachedAiClient: { apiKey: string; client: GoogleGenAI } | null = null;
+
+function getAiClient(apiKey: string): GoogleGenAI {
+  if (!cachedAiClient || cachedAiClient.apiKey !== apiKey) {
+    cachedAiClient = {
+      apiKey,
+      client: new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      }),
+    };
+  }
+  return cachedAiClient.client;
+}
+
 async function createAiInteraction(
   ai: GoogleGenAI,
   params: Parameters<GoogleGenAI['interactions']['create']>[0] & { stream?: false },
 ) {
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       return await ai.interactions.create({ ...params, stream: false });
     } catch (err) {
       lastErr = err;
-      if (attempt === 2 || !isRetryableError(err)) throw err;
-      await new Promise((resolve) => setTimeout(resolve, 400 * 2 ** attempt));
+      if (attempt === 1 || !isRetryableError(err)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
   }
   throw lastErr;
@@ -322,21 +344,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           ((item as IncomingMsg).r === 'u' || (item as IncomingMsg).r === 'a') &&
           typeof (item as IncomingMsg).t === 'string',
       )
-      .slice(-12)
+      .slice(-8)
       .map((item) => ({
         r: item.r,
-        t: item.t.slice(0, 1500),
+        t: item.t.slice(0, 1200),
       }));
 
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
+    const ai = getAiClient(apiKey);
 
     const interaction = await createAiInteraction(ai, {
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.5-flash-lite',
       input: normalizeHistory(history, message),
       system_instruction: buildSystemInstruction(product, aiUsed, currentDesign),
+      generation_config: { thinking_level: 'minimal' },
       store: false,
     });
 
