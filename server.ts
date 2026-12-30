@@ -44,27 +44,32 @@ const SIZE_RULES = [
   { h: 178, w: 82, s: 'M' },
 ];
 
-function sanitizeSvg(rawSvg: string): string {
+function sanitizeSvg(rawSvg: string): string | null {
   const cleaned = rawSvg
     .replace(/<\?xml[\s\S]*?\?>/gi, '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/<(?:iframe|object|embed)\b[\s\S]*?(?:<\/(?:iframe|object|embed)>|\/>)/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(
-      /(?:xlink:)?href\s*=\s*(?:"(?:javascript:|https?:|\/\/|data:text\/html)[^"]*"|'(?:javascript:|https?:|\/\/|data:text\/html)[^']*')/gi,
-      '',
-    )
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed|style|meta|link)\b[\s\S]*?(?:<\/\1\s*>|\/>)/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed|style|meta|link)\b[\s\S]*$/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s+(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, dq, sq, uq) => {
+      const val = String(dq ?? sq ?? uq ?? '').replace(/[\s\u0000-\u001f]+/g, '');
+      return val.startsWith('#') ? match : '';
+    })
+    .replace(/url\(\s*(?:"(?!#)[^"]*"|'(?!#)[^']*'|(?![#"' ])[^)]+)\s*\)/gi, 'none')
     .trim();
+
+  if (!/^<svg\b/i.test(cleaned) || !/<\/svg>\s*$/i.test(cleaned)) {
+    return null;
+  }
 
   let svg = cleaned;
   if (/^<svg\b(?![^>]*\bxmlns=)/i.test(svg)) {
     svg = svg.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
   }
-  svg = svg.replace(/^<svg\b([^>]*)>/i, (match, attrs: string) => {
+  svg = svg.replace(/^<svg\b([^>]*)>/i, (_match, attrs: string) => {
     const cleanAttrs = attrs
-      .replace(/\s+width\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
-      .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+      .replace(/\s+width\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     return `<svg${cleanAttrs} width="400" height="400">`;
   });
   return svg;
@@ -244,7 +249,10 @@ async function startServer() {
         return;
       }
 
-      const body = req.body as {
+      const rawBody = req.body;
+      const body = (
+        rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody) ? rawBody : {}
+      ) as {
         product?: unknown;
         message?: unknown;
         messages?: unknown;
@@ -252,7 +260,7 @@ async function startServer() {
         currentDesign?: unknown;
       };
 
-      const product = body?.product;
+      const product = body.product;
       if (product !== 'hoodie' && product !== 'mug' && product !== 'scarf') {
         res.status(400).json({ error: 'المنتج المحدد غير صالح.' });
         return;
@@ -301,10 +309,12 @@ async function startServer() {
       const placeMatch = rawText.match(/<place>\s*(front|back)\s*<\/place>/i);
       const place = placeMatch ? (placeMatch[1].toLowerCase() as 'front' | 'back') : null;
       const colorMatch = rawText.match(/<color>\s*([^<]+?)\s*<\/color>/i);
-      const color = colorMatch ? colorMatch[1].trim() : null;
+      const rawColor = colorMatch ? colorMatch[1].trim() : null;
+      const color =
+        rawColor && PRODUCTS_INFO[product].colors.includes(rawColor) ? rawColor : null;
 
       const reply = rawText
-        .replace(/```(?:svg|xml|html)?/g, '')
+        .replace(/```(?:svg|xml|html)?/gi, '')
         .replace(/<svg[\s\S]*?<\/svg>/gi, '')
         .replace(/<(place|color)>[^<]*<\/\1>/gi, '')
         .trim();
@@ -322,10 +332,39 @@ async function startServer() {
       });
     } catch (err) {
       console.error('AI design route error:', err);
+      if (res.headersSent) return;
       const { status, message } = getAiErrorStatusAndMessage(err);
       res.status(status).json({ error: message });
     }
   });
+
+  // Return clean JSON errors for malformed or oversized JSON bodies
+  app.use(
+    (
+      err: unknown,
+      _req: Request,
+      res: Response,
+      next: (err?: unknown) => void,
+    ) => {
+      if (res.headersSent) {
+        next(err);
+        return;
+      }
+      if (err && typeof err === 'object') {
+        const maybeType = 'type' in err ? err.type : undefined;
+        const maybeStatus = 'status' in err ? err.status : undefined;
+        if (maybeType === 'entity.too.large' || maybeStatus === 413) {
+          res.status(413).json({ error: 'حجم الطلب كبير جداً.' });
+          return;
+        }
+        if (err instanceof SyntaxError || maybeStatus === 400) {
+          res.status(400).json({ error: 'صيغة البيانات المرسلة غير صالحة.' });
+          return;
+        }
+      }
+      next(err);
+    },
+  );
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({

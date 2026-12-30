@@ -99,8 +99,15 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   const [baseImgFailed, setBaseImgFailed] = useState(false);
   const [shippingCityFilter, setShippingCityFilter] = useState('');
   const [shippingQuery, setShippingQuery] = useState('');
+  const aiReqIdRef = useRef(0);
   const [aiWaitStage, setAiWaitStage] = useState<0 | 1 | 2>(0);
   const [aiLastWasDesign, setAiLastWasDesign] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      aiReqIdRef.current += 1;
+    };
+  }, [productId]);
 
   useEffect(() => {
     if (!state.aiBusy) {
@@ -121,7 +128,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     [state.shippingLocationId],
   );
 
-  const currency = state.priceCurrency || 'USD';
+  const currency = state.priceCurrency || product.currency;
   const shippingFee = selectedShippingLocation
     ? currency === 'SYP'
       ? getShippingFeeSyp(selectedShippingLocation.fee)
@@ -292,6 +299,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
       /صمم|ارسم|تصميم|عدل|تعديل|غيّر|غير|أضف|اضف|اكتب|شعار|لوجو|رسمة|design|draw|logo|svg|edit|make|create/i.test(
         q,
       );
+    const reqId = ++aiReqIdRef.current;
     setAiLastWasDesign(looksLikeDesign);
     setAiPrompt('');
     setState((prev) => ({
@@ -328,6 +336,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
       const replyText = data.reply || 'تفضل التصميم 🖤';
       const generatedSvg = data.svg || null;
 
+      if (aiReqIdRef.current !== reqId) return;
+
       setState((prev) => {
         const nextPlace: Placement =
           generatedSvg && isHoodie && (data.place === 'front' || data.place === 'back')
@@ -362,6 +372,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
         };
       });
     } catch (err) {
+      if (aiReqIdRef.current !== reqId) return;
       const errMsg =
         err instanceof Error && err.message
           ? err.message
@@ -681,7 +692,13 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   src={previewSrc}
                   alt="معاينة المنتج المباشرة"
                   referrerPolicy="no-referrer"
-                  onError={() => setBaseImgFailed(true)}
+                  onError={() => {
+                    if (state.compositeUrl) {
+                      setState((prev) => ({ ...prev, compositeUrl: null }));
+                    } else {
+                      setBaseImgFailed(true);
+                    }
+                  }}
                   initial={{ opacity: 0.35, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0.2 }}
@@ -714,7 +731,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   type="file"
                   accept="image/*"
                   hidden
-                  onChange={(e) => handleCustomPhoto(e.target.files?.[0])}
+                  onChange={(e) => {
+                    void handleCustomPhoto(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
                 />
                 {state.customPhoto && (
                   <button
@@ -791,7 +811,10 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                   type="file"
                   accept="image/*"
                   hidden
-                  onChange={(e) => handleDesignFile(e.target.files?.[0])}
+                  onChange={(e) => {
+                    void handleDesignFile(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
                 />
                 {state.designPreviewName && (
                   <p className="text-xs text-[#6b6b6b] dark:text-[#9b9b9b]">
@@ -1315,6 +1338,14 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                     <option value="">
                       اختر منطقتك ({filteredShippingLocations.length})
                     </option>
+                    {selectedShippingLocation &&
+                      !filteredShippingLocations.some((l) => l.id === selectedShippingLocation.id) && (
+                        <option value={selectedShippingLocation.id}>
+                          {selectedShippingLocation.town} — {selectedShippingLocation.city} (
+                          {selectedShippingLocation.branch}) —{' '}
+                          {formatShippingFee(selectedShippingLocation.fee, currency)}
+                        </option>
+                      )}
                     {filteredShippingLocations.map((loc) => (
                       <option key={loc.id} value={loc.id}>
                         {loc.town} — {loc.city} ({loc.branch}) — {formatShippingFee(loc.fee, currency)}

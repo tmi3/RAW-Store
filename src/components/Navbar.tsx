@@ -25,7 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="sticky top-0 z-30 border-b border-[#dcdcdc] dark:border-[#2c2c2c] bg-[#f6f6f6]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-sm"
+      className="sticky top-0 z-30 border-b border-[#dcdcdc] dark:border-[#2c2c2c] bg-white/95 dark:bg-black/95 backdrop-blur-sm transition-colors duration-200"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-element Brand Wordmark */}

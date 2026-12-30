@@ -137,7 +137,12 @@ export function fileToDataUrl(file: File, maxDim = 1000): Promise<string | null>
 }
 
 export function wrapImageInDesignSvg(dataUrl: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><image href="${dataUrl}" width="400" height="400" preserveAspectRatio="xMidYMid meet"/></svg>`;
+  const safeHref = dataUrl
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><image href="${safeHref}" width="400" height="400" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
 
 export async function renderComposite(params: {
@@ -158,7 +163,7 @@ export async function renderComposite(params: {
     .replace(/\sheight="[^"]*"/i, '')
     .replace(
       '<svg ',
-      `<svg width="800" height="${product === 'mug' ? 800 : 880}" `,
+      `<svg width="800" height="${product === 'mug' ? 800 : product === 'scarf' ? 1040 : 880}" `,
     );
   const realPhoto = getRealPhotoUrl(product, activeColor, place);
   const baseSrc = customPhoto || realPhoto || svgToDataUri(baseMockSvg);
@@ -266,7 +271,7 @@ export async function buildExportPng(state: OrderState): Promise<Blob> {
   const colorHex =
     COLORS[state.product][colorName] || COLORS[state.product][getDefaultColor(state.product)];
   const svg = mockSvg(state.product, colorHex, state.designSvg, state.place);
-  const vh = state.product === 'mug' ? 400 : 440;
+  const vh = state.product === 'mug' ? 400 : state.product === 'scarf' ? 520 : 440;
   const img = await loadImage(svgToDataUri(svg));
   const canvas = document.createElement('canvas');
   canvas.width = 1000;
@@ -299,7 +304,7 @@ export function formatOrderText(state: OrderState): string {
   const shippingLoc = state.shippingLocationId
     ? SHIPPING_LOCATIONS.find((l) => l.id === state.shippingLocationId)
     : undefined;
-  const currency = state.priceCurrency || 'USD';
+  const currency = state.priceCurrency || pr.currency;
   const basePrice = state.customPrice ?? pr.price;
   const shippingFee = shippingLoc
     ? currency === 'SYP'

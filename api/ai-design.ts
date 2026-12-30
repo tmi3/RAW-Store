@@ -47,18 +47,23 @@ const SIZE_RULES = [
   { h: 178, w: 82, s: 'M' },
 ];
 
-function sanitizeSvg(rawSvg: string): string {
+function sanitizeSvg(rawSvg: string): string | null {
   const cleaned = rawSvg
     .replace(/<\?xml[\s\S]*?\?>/gi, '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/<(?:iframe|object|embed)\b[\s\S]*?(?:<\/(?:iframe|object|embed)>|\/>)/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(
-      /(?:xlink:)?href\s*=\s*(?:"(?:javascript:|https?:|\/\/|data:text\/html)[^"]*"|'(?:javascript:|https?:|\/\/|data:text\/html)[^']*')/gi,
-      '',
-    )
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed|style|meta|link)\b[\s\S]*?(?:<\/\1\s*>|\/>)/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed|style|meta|link)\b[\s\S]*$/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s+(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, dq, sq, uq) => {
+      const val = String(dq ?? sq ?? uq ?? '').replace(/[\s\u0000-\u001f]+/g, '');
+      return val.startsWith('#') ? match : '';
+    })
+    .replace(/url\(\s*(?:"(?!#)[^"]*"|'(?!#)[^']*'|(?![#"' ])[^)]+)\s*\)/gi, 'none')
     .trim();
+
+  if (!/^<svg\b/i.test(cleaned) || !/<\/svg>\s*$/i.test(cleaned)) {
+    return null;
+  }
 
   let svg = cleaned;
   if (/^<svg\b(?![^>]*\bxmlns=)/i.test(svg)) {
@@ -66,8 +71,8 @@ function sanitizeSvg(rawSvg: string): string {
   }
   svg = svg.replace(/^<svg\b([^>]*)>/i, (_match, attrs: string) => {
     const cleanAttrs = attrs
-      .replace(/\s+width\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
-      .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+      .replace(/\s+width\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     return `<svg${cleanAttrs} width="400" height="400">`;
   });
   return svg;
@@ -249,13 +254,17 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
   if (req.body !== undefined && req.body !== null) {
     if (typeof req.body === 'string') {
       const parsed: unknown = JSON.parse(req.body);
-      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
     }
     if (Buffer.isBuffer(req.body)) {
       const parsed: unknown = JSON.parse(req.body.toString('utf8'));
-      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
     }
-    if (typeof req.body === 'object') {
+    if (typeof req.body === 'object' && !Array.isArray(req.body)) {
       return req.body as Record<string, unknown>;
     }
   }
@@ -276,7 +285,9 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   if (!raw) return {};
   const parsed: unknown = JSON.parse(raw);
-  return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+    ? (parsed as Record<string, unknown>)
+    : {};
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
@@ -366,10 +377,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const placeMatch = rawText.match(/<place>\s*(front|back)\s*<\/place>/i);
     const place = placeMatch ? (placeMatch[1].toLowerCase() as 'front' | 'back') : null;
     const colorMatch = rawText.match(/<color>\s*([^<]+?)\s*<\/color>/i);
-    const color = colorMatch ? colorMatch[1].trim() : null;
+    const rawColor = colorMatch ? colorMatch[1].trim() : null;
+    const color =
+      rawColor && PRODUCTS_INFO[product].colors.includes(rawColor) ? rawColor : null;
 
     const reply = rawText
-      .replace(/```(?:svg|xml|html)?/g, '')
+      .replace(/```(?:svg|xml|html)?/gi, '')
       .replace(/<svg[\s\S]*?<\/svg>/gi, '')
       .replace(/<(place|color)>[^<]*<\/\1>/gi, '')
       .trim();
@@ -389,6 +402,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     });
   } catch (err) {
     console.error('AI design route error:', err);
+    if (res.headersSent) return;
     const { status, message } = getAiErrorStatusAndMessage(err);
     sendJson(res, status, { error: message });
   }

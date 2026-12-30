@@ -39,7 +39,7 @@ function createInitialState(): OrderState {
     aiDesc: '',
     aiBusy: false,
     customPrice: null,
-    priceCurrency: 'USD',
+    priceCurrency: 'SYP',
     shippingLocationId: null,
     readyDesignNumber: null,
     isCustomDesign: false,
@@ -64,19 +64,34 @@ export default function App() {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   });
 
-  useEffect(() => {
+  const applyThemeToDom = useCallback((dark: boolean) => {
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    root.classList.toggle('dark', dark);
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    root.style.backgroundColor = dark ? '#000000' : '#ffffff';
+    root.style.color = dark ? '#f4f4f4' : '#0b0b0b';
+    if (document.body) {
+      document.body.classList.toggle('dark', dark);
+      document.body.style.backgroundColor = dark ? '#000000' : '#ffffff';
+      document.body.style.color = dark ? '#f4f4f4' : '#0b0b0b';
     }
     try {
-      window.localStorage.setItem('rawstore-theme', isDark ? 'dark' : 'light');
+      window.localStorage.setItem('rawstore-theme', dark ? 'dark' : 'light');
     } catch {
       // Ignore storage access errors
     }
-  }, [isDark]);
+  }, []);
+
+  useEffect(() => {
+    applyThemeToDom(isDark);
+  }, [isDark, applyThemeToDom]);
+
+  const toggleTheme = useCallback(() => {
+    const next = !isDark;
+    applyThemeToDom(next);
+    setIsDark(next);
+  }, [isDark, applyThemeToDom]);
 
   useEffect(() => {
     return () => {
@@ -277,7 +292,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#f6f6f6] text-[#0b0b0b] dark:bg-[#0a0a0a] dark:text-[#f4f4f4]">
+      <div
+        data-theme={isDark ? 'dark' : 'light'}
+        className={`${
+          isDark ? 'dark' : ''
+        } min-h-screen flex flex-col bg-white text-[#0b0b0b] dark:bg-black dark:text-[#f4f4f4] transition-colors duration-200`}
+      >
         <Navbar
           currentStep={state.step}
           onNavigateHome={() => go('home')}
@@ -347,7 +367,7 @@ export default function App() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="border-t border-[#dcdcdc] dark:border-[#2c2c2c] bg-white/60 dark:bg-[#161616]/60"
+          className="border-t border-[#dcdcdc] dark:border-[#2c2c2c] bg-white dark:bg-black transition-colors duration-200"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#6b6b6b] dark:text-[#9b9b9b]">
             <div className="flex items-center gap-3">
@@ -416,24 +436,16 @@ export default function App() {
               </div>
               <motion.button
                 type="button"
-                onClick={() => setIsDark((d) => !d)}
+                onClick={toggleTheme}
+                aria-pressed={isDark}
                 aria-label={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
                 whileHover={{ y: -2, scale: 1.03 }}
                 whileTap={{ scale: 0.94 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-colors duration-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#141414] border border-[#dcdcdc] dark:border-[#2c2c2c] text-[#0b0b0b] dark:text-[#f4f4f4] hover:border-amber-400/70 dark:hover:border-amber-200/60 hover:ring-2 hover:ring-amber-300/45 dark:hover:ring-amber-100/35 hover:shadow-[0_0_20px_2px_rgba(245,185,75,0.45)] dark:hover:shadow-[0_0_22px_2px_rgba(255,244,214,0.34)] transition-colors duration-200 cursor-pointer"
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={isDark ? 'sun' : 'moon'}
-                    initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
-                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                    exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="inline-flex"
-                  >
-                    {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                  </motion.span>
-                </AnimatePresence>
+                <span className="inline-flex">
+                  {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                </span>
                 <span>{isDark ? 'فاتح' : 'داكن'}</span>
               </motion.button>
             </div>
